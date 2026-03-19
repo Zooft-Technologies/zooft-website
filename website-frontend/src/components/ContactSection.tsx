@@ -14,7 +14,7 @@ import {
   Send,
   ArrowRight,
 } from "lucide-react";
-import { fadeUp } from "@/lib/animations";
+// (fadeUp removed — not used in this component)
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const contactDetails = [
@@ -204,8 +204,8 @@ const ContactSection = () => {
           </motion.div>
         </div>
 
-        {/* ── Two-column layout ──────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+        {/* ── Top row: Form + Contact Info side by side, equal height ───────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-stretch">
 
           {/* ── LEFT: Contact form ────────────────────────────────────────── */}
           <motion.div
@@ -213,7 +213,7 @@ const ContactSection = () => {
             initial={{ opacity: 0, x: -50 }}
             animate={formVisible ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="relative rounded-3xl overflow-hidden border border-green-900/50"
+            className="relative rounded-3xl overflow-hidden border border-green-900/50 flex flex-col"
             style={{
               background:
                 "linear-gradient(145deg, rgba(12,20,12,0.98) 0%, rgba(8,14,8,1) 100%)",
@@ -222,7 +222,7 @@ const ContactSection = () => {
           >
             {/* Form top accent bar */}
             <div
-              className="h-0.5 w-full"
+              className="h-0.5 w-full flex-shrink-0"
               style={{
                 background:
                   "linear-gradient(to right, transparent, #16a34a, #4ade80, transparent)",
@@ -239,26 +239,23 @@ const ContactSection = () => {
               }}
             />
 
-            <div className="relative p-8 md:p-10">
+            <div className="relative p-7 md:p-9 flex flex-col flex-1">
               <h3
                 className="font-bold text-white mb-1"
                 style={{
-                  fontSize: "clamp(1.3rem, 2.5vw, 1.6rem)",
+                  fontSize: "clamp(1.2rem, 2.2vw, 1.45rem)",
                   letterSpacing: "-0.02em",
                 }}
               >
                 Send Us a Message
               </h3>
-              <p
-                className="text-gray-500 mb-8 text-sm"
-                style={{ lineHeight: 1.7 }}
-              >
+              <p className="text-gray-500 mb-6 text-sm" style={{ lineHeight: 1.6 }}>
                 Our team responds within 24 hours on business days.
               </p>
 
-              <form className="space-y-5">
+              <form className="flex flex-col flex-1 gap-4">
                 {/* Row 1 */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <FieldLabel htmlFor="contact-name">Full Name *</FieldLabel>
                     <Input
@@ -268,7 +265,7 @@ const ContactSection = () => {
                       required
                       className="bg-white/5 border-green-900/60 text-white placeholder:text-gray-600
                                  focus:border-green-500/60 focus:ring-0 focus:bg-white/8
-                                 transition-colors duration-300 rounded-xl h-11"
+                                 transition-colors duration-300 rounded-xl h-10"
                     />
                   </div>
                   <div>
@@ -281,13 +278,13 @@ const ContactSection = () => {
                       required
                       className="bg-white/5 border-green-900/60 text-white placeholder:text-gray-600
                                  focus:border-green-500/60 focus:ring-0 focus:bg-white/8
-                                 transition-colors duration-300 rounded-xl h-11"
+                                 transition-colors duration-300 rounded-xl h-10"
                     />
                   </div>
                 </div>
 
                 {/* Row 2 */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <FieldLabel htmlFor="contact-phone">Phone Number</FieldLabel>
                     <Input
@@ -296,7 +293,7 @@ const ContactSection = () => {
                       placeholder="+256 XXX XXX XXX"
                       className="bg-white/5 border-green-900/60 text-white placeholder:text-gray-600
                                  focus:border-green-500/60 focus:ring-0 focus:bg-white/8
-                                 transition-colors duration-300 rounded-xl h-11"
+                                 transition-colors duration-300 rounded-xl h-10"
                     />
                   </div>
                   <div>
@@ -308,13 +305,13 @@ const ContactSection = () => {
                       required
                       className="bg-white/5 border-green-900/60 text-white placeholder:text-gray-600
                                  focus:border-green-500/60 focus:ring-0 focus:bg-white/8
-                                 transition-colors duration-300 rounded-xl h-11"
+                                 transition-colors duration-300 rounded-xl h-10"
                     />
                   </div>
                 </div>
 
-                {/* Message */}
-                <div>
+                {/* Message — flex-1 so it grows to fill remaining card height */}
+                <div className="flex flex-col flex-1">
                   <FieldLabel htmlFor="contact-message">Message *</FieldLabel>
                   <Textarea
                     id="contact-message"
@@ -323,7 +320,7 @@ const ContactSection = () => {
                     required
                     className="bg-white/5 border-green-900/60 text-white placeholder:text-gray-600
                                focus:border-green-500/60 focus:ring-0 focus:bg-white/8
-                               transition-colors duration-300 rounded-xl min-h-[130px] resize-none"
+                               transition-colors duration-300 rounded-xl resize-none flex-1 min-h-[80px]"
                   />
                 </div>
 
@@ -331,7 +328,7 @@ const ContactSection = () => {
                 <button
                   type="submit"
                   className="group w-full flex items-center justify-center gap-3
-                             py-4 rounded-xl font-bold text-sm text-white
+                             py-3.5 rounded-xl font-bold text-sm text-white
                              transition-all duration-300
                              hover:shadow-[0_8px_32px_rgba(22,163,74,0.35)]
                              hover:scale-[1.01] active:scale-[0.99]"
@@ -342,12 +339,12 @@ const ContactSection = () => {
                   }}
                 >
                   <Send
-                    size={15}
+                    size={14}
                     className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform duration-300"
                   />
                   SEND MESSAGE
                   <ArrowRight
-                    size={15}
+                    size={14}
                     className="group-hover:translate-x-1 transition-transform duration-300"
                   />
                 </button>
@@ -355,13 +352,8 @@ const ContactSection = () => {
             </div>
           </motion.div>
 
-          {/* ── RIGHT: Info + Hours ───────────────────────────────────────── */}
-          <div
-            ref={infoRef}
-            className="flex flex-col gap-6"
-          >
-
-            {/* Contact info card */}
+          {/* ── RIGHT: Contact info ───────────────────────────────────────── */}
+          <div ref={infoRef} className="flex flex-col">
             <motion.div
               initial={{ opacity: 0, x: 50 }}
               animate={infoVisible ? { opacity: 1, x: 0 } : {}}
@@ -370,7 +362,7 @@ const ContactSection = () => {
               style={{
                 background:
                   "linear-gradient(145deg, rgba(12,20,12,0.98) 0%, rgba(8,14,8,1) 100%)",
-                boxShadow: "0 24px_80px rgba(0,0,0,0.5)",
+                boxShadow: "0 24px 80px rgba(0,0,0,0.5)",
               }}
             >
               {/* Top bar */}
@@ -382,33 +374,32 @@ const ContactSection = () => {
                 }}
               />
 
-              <div className="p-8 md:p-10">
+              <div className="p-7 md:p-9">
                 <h3
-                  className="font-bold text-white mb-7"
+                  className="font-bold text-white mb-6"
                   style={{
-                    fontSize: "clamp(1.2rem, 2.2vw, 1.5rem)",
+                    fontSize: "clamp(1.2rem, 2.2vw, 1.45rem)",
                     letterSpacing: "-0.02em",
                   }}
                 >
                   Contact Information
                 </h3>
 
-                <div className="space-y-4">
+                <div className="space-y-2">
                   {contactDetails.map((item) => {
                     const Icon = item.icon;
                     const inner = (
-                      <div className="group flex items-start gap-4 p-3 rounded-xl
+                      <div className="group flex items-start gap-3 p-3 rounded-xl
                                       border border-transparent
                                       hover:border-green-900/60 hover:bg-green-500/5
                                       transition-all duration-300">
-                        {/* Icon bubble */}
                         <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0
+                          className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0
                                      border border-green-500/20 bg-green-500/10
                                      group-hover:bg-green-500/20 group-hover:border-green-500/35
                                      transition-all duration-300"
                         >
-                          <Icon size={16} className="text-green-400" strokeWidth={1.8} />
+                          <Icon size={15} className="text-green-400" strokeWidth={1.8} />
                         </div>
                         <div>
                           <p
@@ -450,84 +441,91 @@ const ContactSection = () => {
                 </div>
               </div>
             </motion.div>
-
-            {/* Business hours card */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={infoVisible ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="relative rounded-3xl overflow-hidden border border-green-900/50"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(14,26,14,0.98) 0%, rgba(8,16,8,1) 100%)",
-                boxShadow: "0 24px 80px rgba(0,0,0,0.45)",
-              }}
-            >
-              {/* Top bar — slightly different direction for variety */}
-              <div
-                className="h-0.5 w-full"
-                style={{
-                  background:
-                    "linear-gradient(to right, transparent, #4ade80, #16a34a, transparent)",
-                }}
-              />
-
-              <div className="p-8 md:p-10">
-                <div className="flex items-center gap-4 mb-7">
-                  <div className="w-10 h-10 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center">
-                    <Clock size={16} className="text-green-400" strokeWidth={1.8} />
-                  </div>
-                  <h3
-                    className="font-bold text-white"
-                    style={{
-                      fontSize: "clamp(1.2rem, 2.2vw, 1.5rem)",
-                      letterSpacing: "-0.02em",
-                    }}
-                  >
-                    Business Hours
-                  </h3>
-                </div>
-
-                <div className="space-y-1">
-                  {hours.map((row, i) => (
-                    <div
-                      key={i}
-                      className="flex justify-between items-center py-3 border-b border-white/6 last:border-0"
-                    >
-                      <span
-                        className="text-sm text-gray-400"
-                        style={{ letterSpacing: "0.01em" }}
-                      >
-                        {row.day}
-                      </span>
-                      <span
-                        className={`text-sm font-semibold ${
-                          row.open ? "text-green-400" : "text-gray-600"
-                        }`}
-                        style={{ letterSpacing: "0.01em" }}
-                      >
-                        {row.time}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Response time note */}
-                <div
-                  className="mt-6 flex items-center gap-3 px-4 py-3 rounded-xl
-                             border border-green-900/50 bg-green-500/5"
-                >
-                  <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse flex-shrink-0" />
-                  <p className="text-xs text-gray-400" style={{ lineHeight: 1.6 }}>
-                    We typically respond within{" "}
-                    <span className="text-green-400 font-semibold">24 hours</span>{" "}
-                    — often much sooner.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
           </div>
         </div>
+
+        {/* ── Full-width Business Hours bar below both cards ─────────────────── */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={infoVisible ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 relative rounded-3xl overflow-hidden border border-white/6"
+          style={{
+            background: "rgba(10,16,10,0.95)",
+            boxShadow: "0 8px 40px rgba(0,0,0,0.35)",
+          }}
+        >
+          {/* Top accent bar — very subtle */}
+          <div
+            className="h-px w-full"
+            style={{
+              background:
+                "linear-gradient(to right, transparent, rgba(74,222,128,0.30), transparent)",
+            }}
+          />
+
+          <div className="px-8 md:px-12 py-6">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-0">
+
+              {/* Label column */}
+              <div className="flex items-center gap-3 sm:w-52 flex-shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/8 flex items-center justify-center">
+                  <Clock size={14} className="text-gray-400" strokeWidth={1.6} />
+                </div>
+                <span
+                  className="text-xs font-semibold text-gray-500 uppercase"
+                  style={{ letterSpacing: "0.2em" }}
+                >
+                  Business Hours
+                </span>
+              </div>
+
+              {/* Divider */}
+              <div className="hidden sm:block w-px h-12 bg-white/6 flex-shrink-0" />
+
+              {/* Hours rows */}
+              <div className="flex flex-col sm:flex-row sm:items-center flex-1 sm:divide-x divide-white/6">
+                {hours.map((row, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between sm:flex-col sm:items-start
+                               sm:px-8 py-2 sm:py-0 gap-1
+                               border-b border-white/5 last:border-0 sm:border-0"
+                  >
+                    {/* Day */}
+                    <span
+                      className="text-xs font-medium text-gray-500"
+                      style={{ letterSpacing: "0.03em" }}
+                    >
+                      {row.day}
+                    </span>
+                    {/* Time */}
+                    <span
+                      className={`text-sm font-semibold ${
+                        row.open ? "text-gray-200" : "text-gray-600"
+                      }`}
+                      style={{ letterSpacing: "0.01em" }}
+                    >
+                      {row.time}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Divider */}
+              <div className="hidden sm:block w-px h-12 bg-white/6 flex-shrink-0" />
+
+              {/* Response badge */}
+              <div className="hidden sm:flex items-center gap-2 sm:pl-8 flex-shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500/70 animate-pulse" />
+                <span className="text-xs text-gray-500">
+                  Replies in{" "}
+                  <span className="text-gray-300 font-medium">~24h</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
