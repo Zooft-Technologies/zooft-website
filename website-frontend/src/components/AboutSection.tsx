@@ -204,7 +204,7 @@ const AboutSection = () => {
                   className="text-3xl font-black text-green-400 leading-none"
                   style={{ letterSpacing: "-0.04em" }}
                 >
-                  98%
+                  100%
                 </span>
                 <span
                   className="text-[10px] font-semibold text-gray-400 uppercase mt-1"
