@@ -11,7 +11,9 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  ArrowRight,
   ArrowUpRight,
+  Send,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,13 +21,13 @@ import { companyInfo } from "@/data/content";
 
 // ─── Custom icons ──────────────────────────────────────────────────────────────
 const TikTokIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
     <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-.88-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z" />
   </svg>
 );
 
 const XIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 );
@@ -40,15 +42,15 @@ const quickLinks = [
 ];
 
 const serviceLinks = [
-  { label: "Custom Software Development",   href: "/services" },
-  { label: "Web Application Development",   href: "/services" },
-  { label: "Mobile App Development",        href: "/services" },
-  { label: "Data Analytics & Insights",     href: "/services" },
-  { label: "IT Consultancy",                href: "/services" },
-  { label: "Software Development Training", href: "/services" },
+  { label: "Custom Software",    href: "/services" },
+  { label: "Web Applications",   href: "/services" },
+  { label: "Mobile Apps",        href: "/services" },
+  { label: "Data & Analytics",   href: "/services" },
+  { label: "IT Consultancy",     href: "/services" },
+  { label: "Dev Training",       href: "/services" },
 ];
 
-const socialLinks = [
+const socials = [
   { Icon: Youtube,    href: companyInfo.social.youtube,   label: "YouTube" },
   { Icon: TikTokIcon, href: companyInfo.social.tiktok,    label: "TikTok" },
   { Icon: XIcon,      href: companyInfo.social.twitter,   label: "X" },
@@ -57,342 +59,333 @@ const socialLinks = [
   { Icon: Facebook,   href: companyInfo.social.facebook,  label: "Facebook" },
 ];
 
-const contactItems = [
-  {
-    Icon: Phone,
-    href: "tel:+256773252651",
-    lines: ["+256 773 252 651", "+256 709 105 749"],
-  },
-  {
-    Icon: MessageCircle,
-    href: `https://wa.me/${companyInfo.contact.whatsapp?.replace(/[^0-9]/g, "")}`,
-    external: true,
-    lines: ["+256 773 252 651"],
-  },
-  {
-    Icon: Mail,
-    href: `mailto:${companyInfo.contact.email}`,
-    lines: [companyInfo.contact.email],
-  },
-  {
-    Icon: MapPin,
-    lines: [companyInfo.contact.address],
-  },
-];
+// ─── Reusable animated column ──────────────────────────────────────────────────
+const FadeCol = ({
+  children,
+  delay = 0,
+  visible,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  visible: boolean;
+  className?: string;
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 28 }}
+    animate={visible ? { opacity: 1, y: 0 } : {}}
+    transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+    className={className}
+  >
+    {children}
+  </motion.div>
+);
 
-// ─── Animation variants ────────────────────────────────────────────────────────
-const colVariants = {
-  hidden: { opacity: 0, y: 32 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.1, ease: "easeOut" as const },
-  }),
-};
+// ─── Column heading ────────────────────────────────────────────────────────────
+const ColHead = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex items-center gap-3 mb-6">
+    <span className="h-px w-4 bg-green-700" />
+    <h4
+      className="text-[10px] font-bold text-green-700 uppercase"
+      style={{ letterSpacing: "0.28em" }}
+    >
+      {children}
+    </h4>
+  </div>
+);
 
 // ─── Footer ────────────────────────────────────────────────────────────────────
 const Footer = () => {
-  const topRef = useRef<HTMLDivElement>(null);
-  const topVisible = useInView(topRef, { once: true, amount: 0.2 });
+  const topRef    = useRef<HTMLDivElement>(null);
+  const mainRef   = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
-  const colRef = useRef<HTMLDivElement>(null);
-  const colVisible = useInView(colRef, { once: true, amount: 0.15 });
+  const topVisible    = useInView(topRef,    { once: true, amount: 0.3 });
+  const mainVisible   = useInView(mainRef,   { once: true, amount: 0.1 });
+  const bottomVisible = useInView(bottomRef, { once: true, amount: 0.5 });
 
   return (
     <footer
-      className="relative overflow-hidden"
       role="contentinfo"
-      style={{
-        background:
-          "linear-gradient(180deg, #060d06 0%, #040a04 60%, #030703 100%)",
-      }}
+      className="relative overflow-hidden"
+      style={{ background: "linear-gradient(180deg, #050c05 0%, #030803 100%)" }}
     >
-      {/* ── Background decoration ──────────────────────────────────────────── */}
+      {/* ── Decorative background ─────────────────────────────────────────── */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        {/* Large centre orb */}
+        {/* Faint dot grid */}
         <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] rounded-full"
+          className="absolute inset-0 opacity-[0.03]"
           style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(22,163,74,0.07) 0%, transparent 70%)",
-            filter: "blur(60px)",
+            backgroundImage: "radial-gradient(circle, #4ade80 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
           }}
         />
-        {/* Dot grid — very faint */}
+        {/* Top-centre glow */}
         <div
-          className="absolute inset-0 opacity-[0.035]"
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px]"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, #4ade80 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
+            background: "radial-gradient(ellipse at top, rgba(22,163,74,0.07) 0%, transparent 70%)",
+            filter: "blur(40px)",
           }}
         />
       </div>
 
-      {/* ── Top brand statement ─────────────────────────────────────────────── */}
-      <div
-        ref={topRef}
-        className="relative z-10 border-b border-white/5"
-      >
-        <div className="container mx-auto px-4 sm:px-6 py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      {/* ══════════════════════════════════════════════════════════════════════
+          ZONE 2 — Oversized brand watermark + main columns
+      ══════════════════════════════════════════════════════════════════════ */}
+      <div ref={mainRef} className="relative z-10">
 
-          {/* Logo + tagline */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={topVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.65, ease: "easeOut" as const }}
-            className="flex items-center gap-4"
+        {/* Giant watermark text — decorative, behind content */}
+        <div
+          className="absolute bottom-0 left-0 right-0 flex items-end justify-center
+                     pointer-events-none select-none overflow-hidden"
+          aria-hidden
+          style={{ height: "140px" }}
+        >
+          <span
+            className="font-extrabold text-white/[0.03] leading-none whitespace-nowrap"
+            style={{ fontSize: "clamp(5rem, 16vw, 14rem)", letterSpacing: "-0.04em" }}
           >
-            <div className="w-11 h-11 rounded-xl border border-green-900/60 bg-green-500/8 flex items-center justify-center flex-shrink-0">
-              <Image
-                src="/favicon.ico"
-                alt="Zooft Technologies"
-                width={28}
-                height={28}
-                className="object-contain"
-              />
-            </div>
-            <div>
-              <span
-                className="block font-extrabold text-white"
-                style={{ fontSize: "1.25rem", letterSpacing: "-0.02em" }}
-              >
-                Zooft Technologies
-              </span>
-              <span
-                className="text-xs font-medium italic text-green-600"
-                style={{ letterSpacing: "0.06em" }}
-              >
-                The better way to do it.
-              </span>
-            </div>
-          </motion.div>
-
-          {/* Social icons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={topVisible ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.65, delay: 0.1, ease: "easeOut" as const }}
-            className="flex items-center gap-2"
-          >
-            {socialLinks.map(({ Icon, href, label }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="group w-9 h-9 rounded-xl border border-white/8 bg-white/3
-                           flex items-center justify-center text-gray-500
-                           hover:text-green-400 hover:border-green-800/60 hover:bg-green-500/10
-                           transition-all duration-300"
-              >
-                <Icon />
-              </a>
-            ))}
-          </motion.div>
+            ZOOFT
+          </span>
         </div>
-      </div>
 
-      {/* ── Main columns ────────────────────────────────────────────────────── */}
-      <div
-        ref={colRef}
-        className="relative z-10 container mx-auto px-4 sm:px-6 py-14"
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
+        <div className="container mx-auto px-4 sm:px-6 pt-14 pb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
 
-          {/* Col 1 — About blurb */}
-          <motion.div
-            variants={colVariants}
-            initial="hidden"
-            animate={colVisible ? "visible" : "hidden"}
-            custom={0}
-          >
-            <h4
-              className="text-xs font-bold text-gray-400 uppercase mb-5"
-              style={{ letterSpacing: "0.22em" }}
-            >
-              About
-            </h4>
-            <p
-              className="text-gray-500 text-sm leading-relaxed mb-6"
-              style={{ lineHeight: 1.85, wordSpacing: "0.03em" }}
-            >
-              We build secure, AI-powered software solutions that help
-              businesses scale faster and operate smarter. Based in Kampala,
-              serving Uganda and East Africa.
-            </p>
-            {/* Location pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/6 bg-white/3">
-              <MapPin size={11} className="text-green-600" />
-              <span
-                className="text-xs text-gray-500"
-                style={{ letterSpacing: "0.05em" }}
+            {/* Brand col — wider */}
+            <FadeCol delay={0} visible={mainVisible} className="lg:col-span-4">
+              {/* Logo + name */}
+              <div className="flex items-center gap-3 mb-5">
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border border-green-900/50"
+                  style={{ background: "rgba(22,163,74,0.08)" }}
+                >
+                  <Image
+                    src="/favicon.ico"
+                    alt="Zooft Technologies"
+                    width={26}
+                    height={26}
+                    className="object-contain"
+                  />
+                </div>
+                <div>
+                  <span
+                    className="block font-extrabold text-white"
+                    style={{ fontSize: "1.1rem", letterSpacing: "-0.02em" }}
+                  >
+                    Zooft Technologies
+                  </span>
+                  <span
+                    className="text-[10px] italic text-green-700 font-semibold"
+                    style={{ letterSpacing: "0.06em" }}
+                  >
+                    The better way to do it.
+                  </span>
+                </div>
+              </div>
+
+              <p
+                className="text-gray-500 text-sm mb-7"
+                style={{ lineHeight: 1.85, wordSpacing: "0.02em", maxWidth: 280 }}
               >
-                Kampala, Uganda
-              </span>
-            </div>
-          </motion.div>
+                Secure, AI-powered software built for businesses in Uganda and
+                across East Africa. We engineer products that scale.
+              </p>
 
-          {/* Col 2 — Quick Links */}
-          <motion.nav
-            aria-label="Quick links"
-            variants={colVariants}
-            initial="hidden"
-            animate={colVisible ? "visible" : "hidden"}
-            custom={1}
-          >
-            <h4
-              className="text-xs font-bold text-gray-400 uppercase mb-5"
-              style={{ letterSpacing: "0.22em" }}
-            >
-              Quick Links
-            </h4>
-            <ul className="space-y-2.5">
-              {quickLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="group flex items-center gap-2 text-sm text-gray-500
-                               hover:text-gray-200 transition-colors duration-200"
+              {/* Social icons */}
+              <div className="flex flex-wrap gap-2">
+                {socials.map(({ Icon, href, label }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="group relative w-8 h-8 rounded-lg flex items-center justify-center
+                               text-gray-600 border border-white/6
+                               hover:text-green-400 hover:border-green-800/50
+                               hover:bg-green-500/8 transition-all duration-300"
                   >
-                    <span
-                      className="w-3 h-px bg-gray-700 group-hover:w-4 group-hover:bg-green-600
-                                 transition-all duration-300 flex-shrink-0"
-                    />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.nav>
+                    <Icon />
+                  </a>
+                ))}
+              </div>
+            </FadeCol>
 
-          {/* Col 3 — Services */}
-          <motion.nav
-            aria-label="Our services"
-            variants={colVariants}
-            initial="hidden"
-            animate={colVisible ? "visible" : "hidden"}
-            custom={2}
-          >
-            <h4
-              className="text-xs font-bold text-gray-400 uppercase mb-5"
-              style={{ letterSpacing: "0.22em" }}
-            >
-              Services
-            </h4>
-            <ul className="space-y-2.5">
-              {serviceLinks.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="group flex items-center gap-2 text-sm text-gray-500
-                               hover:text-gray-200 transition-colors duration-200"
+            {/* Quick Links */}
+            <FadeCol delay={0.1} visible={mainVisible} className="lg:col-span-2">
+              <ColHead>Navigate</ColHead>
+              <ul className="space-y-2">
+                {quickLinks.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="group flex items-center gap-2 text-sm text-gray-500
+                                 hover:text-white transition-colors duration-200"
+                    >
+                      <ArrowUpRight
+                        size={11}
+                        className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
+                                   text-green-600 transition-all duration-200"
+                      />
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </FadeCol>
+
+            {/* Services */}
+            <FadeCol delay={0.18} visible={mainVisible} className="lg:col-span-3">
+              <ColHead>Services</ColHead>
+              <ul className="space-y-2">
+                {serviceLinks.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="group flex items-center gap-2 text-sm text-gray-500
+                                 hover:text-white transition-colors duration-200"
+                    >
+                      <ArrowUpRight
+                        size={11}
+                        className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
+                                   text-green-600 transition-all duration-200"
+                      />
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </FadeCol>
+
+            {/* Contact */}
+            <FadeCol delay={0.26} visible={mainVisible} className="lg:col-span-3">
+              <ColHead>Contact</ColHead>
+              <ul className="space-y-4">
+
+                {/* Phone */}
+                <li>
+                  <a
+                    href="tel:+256773252651"
+                    className="group flex items-start gap-3"
                   >
-                    <span
-                      className="w-3 h-px bg-gray-700 group-hover:w-4 group-hover:bg-green-600
-                                 transition-all duration-300 flex-shrink-0"
-                    />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.nav>
-
-          {/* Col 4 — Contact */}
-          <motion.div
-            variants={colVariants}
-            initial="hidden"
-            animate={colVisible ? "visible" : "hidden"}
-            custom={3}
-          >
-            <h4
-              className="text-xs font-bold text-gray-400 uppercase mb-5"
-              style={{ letterSpacing: "0.22em" }}
-            >
-              Get In Touch
-            </h4>
-            <ul className="space-y-3">
-              {contactItems.map(({ Icon, href, external, lines }, i) => {
-                const inner = (
-                  <div className="group flex items-start gap-3">
-                    <div className="w-7 h-7 rounded-lg border border-white/6 bg-white/3
+                    <div className="w-7 h-7 rounded-lg bg-white/3 border border-white/6
                                     flex items-center justify-center flex-shrink-0 mt-0.5
-                                    group-hover:border-green-900/50 group-hover:bg-green-500/8
+                                    group-hover:bg-green-500/10 group-hover:border-green-800/50
                                     transition-all duration-300">
-                      <Icon size={12} className="text-gray-500 group-hover:text-green-500 transition-colors duration-300" strokeWidth={1.8} />
+                      <Phone size={11} className="text-gray-500 group-hover:text-green-500 transition-colors" strokeWidth={1.8} />
                     </div>
                     <div>
-                      {lines.map((line, j) => (
-                        <span
-                          key={j}
-                          className="block text-sm text-gray-500 group-hover:text-gray-300
-                                     transition-colors duration-200"
-                          style={{ letterSpacing: "0.01em" }}
-                        >
-                          {line}
-                        </span>
-                      ))}
+                      <span className="block text-xs text-gray-500 group-hover:text-gray-300 transition-colors" style={{ letterSpacing: "0.01em" }}>+256 773 252 651</span>
+                      <span className="block text-xs text-gray-500 group-hover:text-gray-300 transition-colors" style={{ letterSpacing: "0.01em" }}>+256 709 105 749</span>
                     </div>
-                  </div>
-                );
+                  </a>
+                </li>
 
-                return href ? (
-                  <li key={i}>
-                    <a
-                      href={href}
-                      {...(external
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
-                    >
-                      {inner}
-                    </a>
-                  </li>
-                ) : (
-                  <li key={i}>{inner}</li>
-                );
-              })}
-            </ul>
-          </motion.div>
+                {/* WhatsApp */}
+                <li>
+                  <a
+                    href={`https://wa.me/${companyInfo.contact.whatsapp?.replace(/[^0-9]/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center gap-3"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-white/3 border border-white/6
+                                    flex items-center justify-center flex-shrink-0
+                                    group-hover:bg-green-500/10 group-hover:border-green-800/50
+                                    transition-all duration-300">
+                      <MessageCircle size={11} className="text-gray-500 group-hover:text-green-500 transition-colors" strokeWidth={1.8} />
+                    </div>
+                    <span className="text-xs text-gray-500 group-hover:text-gray-300 transition-colors" style={{ letterSpacing: "0.01em" }}>+256 773 252 651</span>
+                  </a>
+                </li>
+
+                {/* Email */}
+                <li>
+                  <a
+                    href={`mailto:${companyInfo.contact.email}`}
+                    className="group flex items-center gap-3"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-white/3 border border-white/6
+                                    flex items-center justify-center flex-shrink-0
+                                    group-hover:bg-green-500/10 group-hover:border-green-800/50
+                                    transition-all duration-300">
+                      <Mail size={11} className="text-gray-500 group-hover:text-green-500 transition-colors" strokeWidth={1.8} />
+                    </div>
+                    <span className="text-xs text-gray-500 group-hover:text-gray-300 transition-colors break-all" style={{ letterSpacing: "0.01em" }}>
+                      {companyInfo.contact.email}
+                    </span>
+                  </a>
+                </li>
+
+                {/* Location */}
+                <li className="flex items-center gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-white/3 border border-white/6
+                                  flex items-center justify-center flex-shrink-0">
+                    <MapPin size={11} className="text-gray-500" strokeWidth={1.8} />
+                  </div>
+                  <span className="text-xs text-gray-500" style={{ letterSpacing: "0.01em" }}>
+                    {companyInfo.contact.address}
+                  </span>
+                </li>
+              </ul>
+            </FadeCol>
+          </div>
         </div>
       </div>
 
-      {/* ── Bottom bar ──────────────────────────────────────────────────────── */}
+      {/* ══════════════════════════════════════════════════════════════════════
+          ZONE 3 — Bottom seal
+      ══════════════════════════════════════════════════════════════════════ */}
       <div
+        ref={bottomRef}
         className="relative z-10 border-t border-white/5"
       >
         <div className="container mx-auto px-4 sm:px-6 py-5">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={bottomVisible ? { opacity: 1 } : {}}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="flex flex-col sm:flex-row items-center justify-between gap-4"
+          >
+            {/* Left: copyright */}
             <p
-              className="text-gray-600 text-xs"
-              style={{ letterSpacing: "0.03em" }}
+              className="text-[11px] text-gray-600"
+              style={{ letterSpacing: "0.04em" }}
             >
-              &copy; {new Date().getFullYear()} Zooft Technologies. All rights reserved.
+              &copy; {new Date().getFullYear()} Zooft Technologies Ltd. All rights reserved.
             </p>
 
-            <div className="flex items-center gap-6">
+            {/* Centre: small country badge */}
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full border border-white/5 bg-white/2">
+              <span className="text-base leading-none">🇺🇬</span>
+              <span
+                className="text-[10px] text-gray-600 font-medium"
+                style={{ letterSpacing: "0.1em" }}
+              >
+                Made in Uganda
+              </span>
+            </div>
+
+            {/* Right: legal links */}
+            <div className="flex items-center gap-5">
               {[
-                { label: "Privacy Policy",  href: "/privacy" },
+                { label: "Privacy Policy",   href: "/privacy" },
                 { label: "Terms of Service", href: "/terms" },
               ].map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="group inline-flex items-center gap-1 text-xs text-gray-600
-                             hover:text-gray-300 transition-colors duration-200"
-                  style={{ letterSpacing: "0.03em" }}
+                  className="text-[11px] text-gray-600 hover:text-gray-300 transition-colors duration-200"
+                  style={{ letterSpacing: "0.04em" }}
                 >
                   {item.label}
-                  <ArrowUpRight
-                    size={10}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                  />
                 </Link>
               ))}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </footer>
