@@ -1,160 +1,167 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
-import ImageWithFallback from "@/components/ImageWithFallback";
 import Link from "next/link";
 import { fadeUp } from "@/lib/animations";
 
-const projectImages = [
-  "/images/projects/kubwa.jpg",
-  "/images/projects/hospital-system.jpg",
-  "/images/projects/medical-dashboard.jpg",
-  "/images/projects/wardrobe.jpg",
-  "/images/projects/law-system-visual.jpg",
-];
-
 const HeroSection = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  const nextImage = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % projectImages.length);
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(nextImage, 4000);
-    return () => clearInterval(interval);
-  }, [nextImage]);
-
   return (
-    <section className="pt-24 pb-16 md:pt-32 md:pb-24 hexagon-bg overflow-hidden">
-      <div className="container mx-auto">
-        <div className="flex flex-col lg:flex-row items-center gap-8">
-          {/* Text Content */}
-          <div className="w-full lg:w-1/2">
-            <motion.h1
-              className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={0}
-            >
-              <span className="gradient-text">Transforming</span> Ideas into{" "}
-              <span className="gradient-text">Digital Reality</span>
-            </motion.h1>
+    <section className="relative min-h-screen flex items-center overflow-hidden">
 
-            <motion.p
-              className="text-lg md:text-xl text-gray-700 mb-8"
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={1}
-            >
-              We build custom software, secure cloud infrastructure, and
-              intelligent digital systems that help businesses scale faster
-              and operate smarter.
-              <span className="block mt-2 font-medium italic text-zooft-dark">
-                The better way to do it.
-              </span>
-            </motion.p>
+      {/* ── 1. Background image ──────────────────────────────────────────────
+          Replace this src with your own image path, e.g. "/images/hero-bg.jpg"
+          Ideal image: a high-res photo of a modern office / server room /
+          dev team / futuristic cityscape – something that reads "tech".
+          The overlays below will handle brightness & opacity so any strong
+          wide-format photo works perfectly.
+      ─────────────────────────────────────────────────────────────────────── */}
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80')`,
+          // ^ Modern earth-from-space / technology feel. Swap with your own image.
+        }}
+      />
 
-            <motion.div
-              className="flex flex-col sm:flex-row gap-4"
-              variants={fadeUp}
-              initial="hidden"
-              animate="visible"
-              custom={2}
-            >
-              <Button
-                className="bg-zooft-primary hover:bg-zooft-dark text-white px-8 py-6 text-lg"
-                asChild
-              >
-                <Link href="/services" className="flex items-center">
-                  Our Services <ArrowRight className="ml-2" size={18} />
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                className="border-zooft-primary text-zooft-primary hover:bg-zooft-light px-8 py-6 text-lg"
-                asChild
-              >
-                <Link href="/contact">Contact Us</Link>
-              </Button>
-            </motion.div>
-          </div>
+      {/* ── 2. Overlay stack ─────────────────────────────────────────────────
+          Layer A – overall darkening          (controls base brightness)
+          Layer B – brand-colour tint          (ties image into your palette)
+          Layer C – bottom-fade vignette       (grounds the content cleanly)
+      ─────────────────────────────────────────────────────────────────────── */}
 
-          {/* Image Carousel */}
+      {/* Layer A: darken to ~55 % */}
+      <div className="absolute inset-0 bg-black/55" />
+
+      {/* Layer B: subtle brand tint (zooft-primary at low opacity) */}
+      <div
+        className="absolute inset-0"
+        style={{ background: "linear-gradient(135deg, rgba(14,71,185,0.30) 0%, rgba(6,182,212,0.12) 100%)" }}
+      />
+
+      {/* Layer C: bottom vignette so footer transition feels natural */}
+      <div
+        className="absolute inset-0"
+        style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 50%)" }}
+      />
+
+      {/* ── 3. Content ───────────────────────────────────────────────────────── */}
+      <div className="relative z-10 container mx-auto px-6 pt-28 pb-24 md:pt-36 md:pb-32">
+        <div className="max-w-3xl">
+
+          {/* Eyebrow tag */}
           <motion.div
-            className="w-full lg:w-1/2 flex justify-center lg:justify-end"
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={0}
+            className="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-sm"
           >
-            <div className="relative w-full max-w-xl">
-              <div className="absolute inset-0 bg-gradient-to-br from-zooft-primary/5 to-zooft-secondary/5 rounded-3xl transform -rotate-3" />
+            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="text-sm font-medium text-white/85 tracking-wide uppercase">
+              Software · Cloud · AI Systems
+            </span>
+          </motion.div>
 
-              <div className="relative overflow-hidden rounded-3xl shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 aspect-video">
-                <AnimatePresence initial={false}>
-                  <motion.div
-                    key={currentIndex}
-                    className="absolute inset-0"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.35, ease: "easeInOut" as const }}
-                  >
-                    <ImageWithFallback
-                      src={projectImages[currentIndex]}
-                      alt="Zooft Technologies"
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      priority
-                      className="object-cover"
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+          {/* Headline */}
+          <motion.h1
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={1}
+            className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.08] tracking-tight text-white mb-6"
+          >
+            Transforming Ideas
+            <br />
+            <span
+              className="text-transparent bg-clip-text"
+              style={{ backgroundImage: "linear-gradient(90deg, #38bdf8 0%, #818cf8 100%)" }}
+            >
+              into Digital Reality
+            </span>
+          </motion.h1>
 
-              {/* Progress Dots */}
-              <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-                {projectImages.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setCurrentIndex(i)}
-                    aria-label={`Go to image ${i + 1}`}
-                    className="group p-1"
-                  >
-                    <motion.div
-                      className="h-2 rounded-full bg-zooft-primary"
-                      animate={{ width: i === currentIndex ? 24 : 8 }}
-                      transition={{ duration: 0.3 }}
-                      style={{ opacity: i === currentIndex ? 1 : 0.3 }}
-                    />
-                  </button>
-                ))}
-              </div>
+          {/* Sub-copy */}
+          <motion.p
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={2}
+            className="text-lg md:text-xl text-white/75 leading-relaxed mb-10 max-w-2xl"
+          >
+            We build custom software, secure cloud infrastructure, and intelligent
+            digital systems that help businesses scale faster and operate smarter.{" "}
+            <em className="not-italic font-semibold text-white/90">
+              The better way to do it.
+            </em>
+          </motion.p>
 
-              {/* Stats Badge */}
-              <motion.div
-                className="absolute -bottom-6 -right-6 p-4 bg-white rounded-xl shadow-lg z-20"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1, duration: 0.5 }}
-              >
-                <div className="flex items-center space-x-2">
-                  <div className="w-3 h-3 rounded-full bg-zooft-primary" />
-                  <p className="font-semibold text-gray-800">
-                    <span className="text-zooft-primary">25+</span> Projects
-                    Delivered
-                  </p>
-                </div>
-              </motion.div>
+          {/* CTA row */}
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={3}
+            className="flex flex-col sm:flex-row gap-4"
+          >
+            <Button
+              className="group bg-zooft-primary hover:bg-zooft-dark text-white px-8 py-6 text-base font-semibold rounded-xl shadow-lg shadow-zooft-primary/30 transition-all duration-300"
+              asChild
+            >
+              <Link href="/services" className="flex items-center gap-2">
+                Our Services
+                <ArrowRight
+                  size={18}
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </Link>
+            </Button>
+
+            <Button
+              variant="outline"
+              className="border-white/30 text-white hover:bg-white/10 backdrop-blur-sm px-8 py-6 text-base font-semibold rounded-xl transition-all duration-300"
+              asChild
+            >
+              <Link href="/contact">Contact Us</Link>
+            </Button>
+          </motion.div>
+
+          {/* Trust badge row */}
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="visible"
+            custom={4}
+            className="mt-14 flex items-center gap-6"
+          >
+            <div className="flex -space-x-3">
+              {/* Placeholder avatar circles – replace with real client avatars */}
+              {["#38bdf8", "#818cf8", "#34d399", "#fb923c"].map((c, i) => (
+                <div
+                  key={i}
+                  className="w-9 h-9 rounded-full border-2 border-white/20"
+                  style={{ background: c }}
+                />
+              ))}
             </div>
+            <p className="text-white/70 text-sm">
+              <span className="font-bold text-white text-base">25+</span> projects
+              delivered across East Africa & beyond
+            </p>
           </motion.div>
         </div>
       </div>
+
+      {/* ── 4. Decorative bottom edge ────────────────────────────────────────── */}
+      <div
+        className="absolute bottom-0 left-0 right-0 h-16 z-10"
+        style={{
+          background: "linear-gradient(to right, rgba(14,71,185,0.15), rgba(6,182,212,0.08))",
+          backdropFilter: "blur(0px)",
+          borderTop: "1px solid rgba(255,255,255,0.06)",
+        }}
+      />
     </section>
   );
 };
