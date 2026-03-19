@@ -74,63 +74,97 @@ const services: Service[] = [
   },
 ];
 
-// ─── Individual card ───────────────────────────────────────────────────────────
+// Group into rows of two
+const rows = [
+  [services[0], services[1]],
+  [services[2], services[3]],
+  [services[4], services[5]],
+];
+
+// ─── Animation variants ───────────────────────────────────────────────────────
+// Left card flies in from the left, right card from the right
+const cardVariants = {
+  left: {
+    hidden: { opacity: 0, x: -80, scale: 0.95 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      scale: 1,
+      transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    },
+  },
+  right: {
+    hidden: { opacity: 0, x: 80, scale: 0.95 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      scale: 1,
+      transition: { duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] },
+    },
+  },
+};
+
+// ─── Single card ──────────────────────────────────────────────────────────────
 const ServiceCard = ({
   service,
-  delay = 0,
-  rowInView,
+  side,
+  rowVisible,
 }: {
   service: Service;
-  delay?: number;
-  rowInView: boolean;
+  side: "left" | "right";
+  rowVisible: boolean;
 }) => {
   const Icon = service.icon;
+  const variants = cardVariants[side];
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 56, scale: 0.97 }}
-      animate={rowInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
-      className="group relative flex flex-col rounded-2xl overflow-hidden
-                 border border-white/8
-                 shadow-[0_8px_40px_rgba(0,0,0,0.45)]
+    <motion.div
+      variants={variants}
+      initial="hidden"
+      animate={rowVisible ? "visible" : "hidden"}
+      className="group relative flex flex-col rounded-2xl overflow-hidden h-full
+                 border border-green-900/50
+                 shadow-[0_8px_40px_rgba(0,0,0,0.5)]
                  hover:shadow-[0_20px_60px_rgba(22,163,74,0.22)]
-                 hover:border-green-500/30
-                 transition-all duration-500"
+                 hover:border-green-500/50
+                 transition-shadow transition-border duration-500"
       style={{
         background:
           "linear-gradient(145deg, rgba(15,22,15,0.98) 0%, rgba(10,16,10,1) 100%)",
       }}
     >
-      {/* Top sweep bar on hover */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-green-500/70 to-transparent
-                      scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500" />
-
-      {/* Corner glow */}
+      {/* Top sweep on hover */}
       <div
-        className="absolute -top-16 -right-16 w-40 h-40 rounded-full pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+        className="absolute top-0 left-0 right-0 h-px
+                   bg-gradient-to-r from-transparent via-green-500/70 to-transparent
+                   scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500"
+      />
+
+      {/* Corner glow on hover */}
+      <div
+        className="absolute -top-16 -right-16 w-44 h-44 rounded-full pointer-events-none
+                   opacity-0 group-hover:opacity-100 transition-opacity duration-700"
         style={{
-          background: "radial-gradient(circle, rgba(22,163,74,0.20) 0%, transparent 70%)",
+          background:
+            "radial-gradient(circle, rgba(22,163,74,0.22) 0%, transparent 70%)",
           filter: "blur(20px)",
         }}
       />
 
-      {/* Left accent strip */}
-      <div className="absolute left-0 top-6 bottom-6 w-[2px] rounded-full
-                      bg-gradient-to-b from-green-500/0 via-green-500/60 to-green-500/0
-                      opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      {/* Left accent strip on hover */}
+      <div
+        className="absolute left-0 top-6 bottom-6 w-[2px] rounded-full
+                   bg-gradient-to-b from-green-500/0 via-green-500/60 to-green-500/0
+                   opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+      />
 
-      {/* Card content */}
-      <div className="relative flex flex-col flex-1 p-7 lg:p-8">
-
-        {/* Top row: number left, icon-pill right */}
+      <div className="relative flex flex-col flex-1 p-7 lg:p-9">
+        {/* Number + icon pill */}
         <div className="flex items-start justify-between mb-5">
-
-          {/* Big display number */}
           <span
             className="font-black leading-none select-none text-transparent bg-clip-text"
             style={{
-              fontSize: "clamp(3.5rem, 7vw, 5.5rem)",
+              fontSize: "clamp(4rem, 8vw, 6rem)",
               letterSpacing: "-0.06em",
               backgroundImage:
                 "linear-gradient(160deg, #4ade80 0%, #16a34a 55%, #0d3320 100%)",
@@ -139,11 +173,10 @@ const ServiceCard = ({
             {service.number}
           </span>
 
-          {/* Icon pill */}
           <div
-            className="flex items-center gap-2 px-3 py-2 rounded-xl
+            className="flex items-center gap-2 px-3 py-2 rounded-xl flex-shrink-0
                        bg-green-500/10 border border-green-500/20
-                       group-hover:bg-green-500/18 group-hover:border-green-400/35
+                       group-hover:bg-green-500/20 group-hover:border-green-400/35
                        transition-all duration-400"
           >
             <Icon className="h-4 w-4 text-green-400" strokeWidth={1.8} />
@@ -156,16 +189,14 @@ const ServiceCard = ({
           </div>
         </div>
 
-        {/* Title */}
         <h3
-          className="text-lg lg:text-xl font-bold text-white mb-3 leading-snug
+          className="text-xl lg:text-2xl font-bold text-white mb-3 leading-snug
                      group-hover:text-green-100 transition-colors duration-300"
           style={{ letterSpacing: "-0.015em" }}
         >
           {service.title}
         </h3>
 
-        {/* Description */}
         <p
           className="text-gray-400 text-sm leading-[1.85] flex-1"
           style={{ wordSpacing: "0.03em" }}
@@ -173,7 +204,7 @@ const ServiceCard = ({
           {service.description}
         </p>
 
-        {/* CTA row — slides in on hover */}
+        {/* CTA — slides in on hover */}
         <div
           className="mt-5 flex items-center gap-1.5 text-green-400 font-semibold text-xs
                      opacity-0 -translate-x-1
@@ -191,11 +222,11 @@ const ServiceCard = ({
 
       {/* Bottom hairline */}
       <div className="absolute bottom-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-green-900/80 to-transparent" />
-    </motion.article>
+    </motion.div>
   );
 };
 
-// ─── Row of two cards — the row ref triggers both cards simultaneously ──────
+// ─── Row of two cards — fires both when the row enters the viewport ───────────
 const CardRow = ({
   pair,
   rowIndex,
@@ -203,79 +234,67 @@ const CardRow = ({
   pair: Service[];
   rowIndex: number;
 }) => {
-  const ref = useRef(null);
-  // Trigger when the row reaches ~15% into the viewport
-  const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
+  const ref = useRef<HTMLDivElement>(null);
+  // Trigger once when 20% of the row is visible
+  const isVisible = useInView(ref, { once: true, amount: 0.2 });
 
   return (
     <div
       ref={ref}
       className="grid grid-cols-1 sm:grid-cols-2 gap-5"
     >
-      {pair.map((service, i) => (
-        <ServiceCard
-          key={service.title}
-          service={service}
-          rowInView={inView}
-          // right card is slightly delayed for a stagger feel
-          delay={i === 0 ? 0 : 0.12}
-        />
-      ))}
+      <ServiceCard service={pair[0]} side="left"  rowVisible={isVisible} />
+      <ServiceCard service={pair[1]} side="right" rowVisible={isVisible} />
     </div>
   );
 };
 
-// ─── Section ──────────────────────────────────────────────────────────────────
+// ─── Full section ─────────────────────────────────────────────────────────────
 const ServicesSection = () => {
-  // Split services into rows of 2
-  const rows: Service[][] = [];
-  for (let i = 0; i < services.length; i += 2) {
-    rows.push(services.slice(i, i + 2));
-  }
-
   return (
     <section
       id="services"
       className="relative overflow-hidden"
       style={{
-        background: "linear-gradient(180deg, #060d06 0%, #0b150b 50%, #0e1a0e 100%)",
+        background:
+          "linear-gradient(180deg, #060d06 0%, #0b150b 50%, #0e1a0e 100%)",
       }}
     >
-      {/* ── Background decoration ─────────────────────────────────────────── */}
+      {/* Background orbs */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        {/* Top-left orb */}
         <div
           className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full"
           style={{
-            background: "radial-gradient(circle, rgba(22,163,74,0.09) 0%, transparent 65%)",
+            background:
+              "radial-gradient(circle, rgba(22,163,74,0.09) 0%, transparent 65%)",
             filter: "blur(64px)",
           }}
         />
-        {/* Bottom-right orb */}
         <div
           className="absolute -bottom-40 -right-40 w-[560px] h-[560px] rounded-full"
           style={{
-            background: "radial-gradient(circle, rgba(22,163,74,0.07) 0%, transparent 65%)",
+            background:
+              "radial-gradient(circle, rgba(22,163,74,0.07) 0%, transparent 65%)",
             filter: "blur(80px)",
           }}
         />
       </div>
 
-      {/* Dot-grid */}
+      {/* Dot grid */}
       <div
         className="absolute inset-0 pointer-events-none opacity-[0.055]"
         style={{
-          backgroundImage: "radial-gradient(circle, #4ade80 1px, transparent 1px)",
+          backgroundImage:
+            "radial-gradient(circle, #4ade80 1px, transparent 1px)",
           backgroundSize: "34px 34px",
         }}
       />
 
-      {/* ── Main content ─────────────────────────────────────────────────── */}
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-24 pb-20">
+      <div className="relative z-10 container mx-auto px-4 sm:px-6">
 
-        {/* Section header */}
+        {/* ── Section header ── */}
         <motion.div
-          className="text-center mb-16"
+          className="text-center pt-24 pb-14"
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
@@ -293,14 +312,11 @@ const ServicesSection = () => {
             </span>
           </div>
 
-          {/* ── Headline — all on one line ──
-              Uses fluid font-size so it never wraps on any screen.
-              `whitespace-nowrap` + `scale-down` via fluid clamp keeps it single-line.
-          ── */}
+          {/* Headline — one line via fluid clamp */}
           <h2
-            className="font-extrabold mb-5 whitespace-nowrap overflow-hidden text-ellipsis"
+            className="font-extrabold mb-5 whitespace-nowrap"
             style={{
-              fontSize: "clamp(1.6rem, 5.5vw, 4.5rem)",
+              fontSize: "clamp(1.55rem, 5.2vw, 4.2rem)",
               letterSpacing: "-0.03em",
               lineHeight: 1.05,
             }}
@@ -308,19 +324,22 @@ const ServicesSection = () => {
             <span className="text-white">Solutions Built for </span>
             <span
               className="text-transparent bg-clip-text"
-              style={{ backgroundImage: "linear-gradient(90deg, #4ade80 0%, #16a34a 100%)" }}
+              style={{
+                backgroundImage:
+                  "linear-gradient(90deg, #4ade80 0%, #16a34a 100%)",
+              }}
             >
               Real Impact
             </span>
           </h2>
 
-          {/* Sub-copy */}
           <p
             className="text-gray-400 text-base md:text-lg max-w-2xl mx-auto"
             style={{ lineHeight: 1.85, letterSpacing: "0.01em", wordSpacing: "0.04em" }}
           >
-            From custom-built software to mobile apps and developer training — we deliver
-            the technology and knowledge that helps businesses and individuals thrive.
+            From custom-built software to mobile apps and developer training — we
+            deliver the technology and knowledge that helps businesses and
+            individuals thrive.
           </p>
 
           {/* Decorative rule */}
@@ -333,21 +352,21 @@ const ServicesSection = () => {
           </div>
         </motion.div>
 
-        {/* ── Card rows — each row of 2 pops in together on scroll ── */}
+        {/* ── Card rows — each pair flies in from opposite sides on scroll ── */}
         <div className="flex flex-col gap-5">
           {rows.map((pair, rowIndex) => (
             <CardRow key={rowIndex} pair={pair} rowIndex={rowIndex} />
           ))}
         </div>
 
-        {/* ── Stats strip — tight gap above ── */}
+        {/* ── Stats strip ── */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.5 }}
+          viewport={{ once: true, amount: 0.4 }}
           custom={0}
-          className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-0
+          className="mt-10 mb-20 grid grid-cols-1 sm:grid-cols-3 gap-0
                      divide-y sm:divide-y-0 sm:divide-x divide-white/10
                      rounded-2xl border border-white/10 overflow-hidden"
           style={{
@@ -356,11 +375,14 @@ const ServicesSection = () => {
           }}
         >
           {[
-            { value: "25+", label: "Projects Delivered" },
-            { value: "6+",  label: "Service Areas" },
+            { value: "25+",  label: "Projects Delivered" },
+            { value: "6+",   label: "Service Areas" },
             { value: "100%", label: "Client Satisfaction" },
           ].map((stat, i) => (
-            <div key={i} className="flex flex-col items-center text-center py-8 px-6">
+            <div
+              key={i}
+              className="flex flex-col items-center text-center py-8 px-6"
+            >
               <span
                 className="text-3xl md:text-4xl font-black text-green-400 mb-1.5"
                 style={{ letterSpacing: "-0.04em" }}
