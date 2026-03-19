@@ -90,7 +90,7 @@ const cardVariants = {
       opacity: 1,
       x: 0,
       scale: 1,
-      transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.7, ease: "easeOut" as const },
     },
   },
   right: {
@@ -99,7 +99,7 @@ const cardVariants = {
       opacity: 1,
       x: 0,
       scale: 1,
-      transition: { duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.7, delay: 0.1, ease: "easeOut" as const },
     },
   },
 };
