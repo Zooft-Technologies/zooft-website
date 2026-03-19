@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { fadeUp } from "@/lib/animations";
 
 const HeroSection = () => {
@@ -168,7 +169,7 @@ const HeroSection = () => {
           </Button>
         </motion.div>
 
-        {/* Trust row */}
+        {/* Trust row — project portfolio showcase */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -177,12 +178,25 @@ const HeroSection = () => {
           className="mt-16 flex items-center gap-6 justify-center"
         >
           <div className="flex -space-x-3">
-            {["#4ade80", "#86efac", "#a3e635", "#34d399"].map((c, i) => (
+            {[
+              "/images/projects/hospital-system.jpg",
+              "/images/projects/kubwa.jpg",
+              "/images/projects/law-system-visual.jpg",
+              "/images/projects/medical-dashboard.jpg",
+            ].map((src, i) => (
               <div
                 key={i}
-                className="w-9 h-9 rounded-full border-2 border-white/20"
-                style={{ background: c }}
-              />
+                className="w-9 h-9 rounded-full border-2 border-white/20 overflow-hidden flex-shrink-0"
+              >
+                <Image
+                  src={src}
+                  alt={`Project ${i + 1}`}
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-cover"
+                  priority={i < 2}
+                />
+              </div>
             ))}
           </div>
           <p className="text-white/65 text-sm" style={{ letterSpacing: "0.03em", wordSpacing: "0.06em" }}>
