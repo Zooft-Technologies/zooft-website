@@ -75,7 +75,7 @@ const Footer = () => {
             <div className="flex items-center mb-4">
               <div className="w-10 h-10">
                 <Image
-                  src="/images/zooft logo.png"
+                  src="/favicon.ico"
                   alt="Zooft Technologies Logo"
                   width={40}
                   height={40}
