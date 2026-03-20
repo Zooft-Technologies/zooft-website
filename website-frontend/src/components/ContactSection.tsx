@@ -135,7 +135,7 @@ const ContactSection = () => {
         />
       </div>
 
-      <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-24 pb-28">
+      <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-24 pb-10">
 
         {/* ── Section header ────────────────────────────────────────────────── */}
         <div ref={headerRef} className="text-center mb-16">

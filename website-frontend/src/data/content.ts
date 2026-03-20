@@ -280,7 +280,7 @@ export const companyInfo = {
     instagram: 'https://www.instagram.com/zoofttech/',
     tiktok: 'https://www.tiktok.com/@zooft.technologie',
     youtube: 'https://www.youtube.com/@ZooftTechnologies',
-    linkedin: 'https://linkedin.com/company/zooft-technologies',
+    linkedin: 'https://linkedin.com/company/zooft-technologies-limited',
     facebook: 'https://facebook.com/zoofttechnologies'
   }
 };
