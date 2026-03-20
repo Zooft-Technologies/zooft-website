@@ -193,39 +193,51 @@ const Footer = () => {
 
             {/* Brand */}
             <FadeCol delay={0} visible={mainVisible} className="sm:col-span-2 lg:col-span-4">
-              <div className="flex items-center gap-3 mb-5">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border border-green-900/50"
-                  style={{ background: "rgba(22,163,74,0.08)" }}
-                >
-                  <Image src="/favicon.ico" alt="Zooft Technologies" width={26} height={26} className="object-contain" />
-                </div>
-                <div>
-                  <span className="block font-extrabold text-white" style={{ fontSize: "1.1rem", letterSpacing: "-0.02em" }}>
-                    Zooft Technologies
-                  </span>
-                  <span className="text-[10px] italic text-green-700 font-semibold" style={{ letterSpacing: "0.06em" }}>
-                    The better way to do it.
-                  </span>
-                </div>
-              </div>
-              <p className="text-gray-500 text-sm mb-7" style={{ lineHeight: 1.85, wordSpacing: "0.02em", maxWidth: 280 }}>
-                Secure, AI-powered software built for businesses in Uganda and across East Africa. We engineer products that scale.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {socials.map(({ Icon, href, label }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    title={label}
-                    className="group relative w-8 h-8 rounded-lg flex items-center justify-center text-gray-600 border border-white/6 hover:text-green-400 hover:border-green-800/50 hover:bg-green-500/8 transition-all duration-300"
+              <div className="flex flex-col items-center lg:items-start">
+
+                {/* Logo + name */}
+                <div className="flex items-center gap-3 mb-5">
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border border-green-900/50"
+                    style={{ background: "rgba(22,163,74,0.08)" }}
                   >
-                    <Icon />
-                  </a>
-                ))}
+                    <Image src="/favicon.ico" alt="Zooft Technologies" width={26} height={26} className="object-contain" />
+                  </div>
+                  <div>
+                    <span className="block font-extrabold text-white" style={{ fontSize: "1.1rem", letterSpacing: "-0.02em" }}>
+                      Zooft Technologies
+                    </span>
+                    <span className="text-[10px] italic text-green-700 font-semibold" style={{ letterSpacing: "0.06em" }}>
+                      The better way to do it.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <p
+                  className="text-gray-500 text-sm mb-7 text-center lg:text-left"
+                  style={{ lineHeight: 1.85, wordSpacing: "0.02em", maxWidth: 280 }}
+                >
+                  Secure, AI-powered software built for businesses in Uganda and across East Africa. We engineer products that scale.
+                </p>
+
+                {/* Social icons */}
+                <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+                  {socials.map(({ Icon, href, label }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      title={label}
+                      className="group relative w-8 h-8 rounded-lg flex items-center justify-center text-gray-600 border border-white/6 hover:text-green-400 hover:border-green-800/50 hover:bg-green-500/8 transition-all duration-300"
+                    >
+                      <Icon />
+                    </a>
+                  ))}
+                </div>
+
               </div>
             </FadeCol>
 
