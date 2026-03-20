@@ -120,59 +120,6 @@ const Footer = () => {
         />
       </div>
 
-      {/* ZONE 1 — CTA strip */}
-      <div ref={topRef} className="relative z-10 border-b border-white/5">
-        <div className="container mx-auto px-4 sm:px-6 py-14">
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={topVisible ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-lg"
-            >
-              <p className="text-[10px] font-bold text-green-700 uppercase mb-3" style={{ letterSpacing: "0.28em" }}>
-                Ready to start?
-              </p>
-              <h2
-                className="font-extrabold text-white leading-tight"
-                style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.6rem)", letterSpacing: "-0.03em" }}
-              >
-                Have a project in mind?{" "}
-                <span
-                  className="text-transparent bg-clip-text"
-                  style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}
-                >
-                  Let&apos;s talk.
-                </span>
-              </h2>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={topVisible ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col gap-4"
-            >
-              <Link
-                href="/contact"
-                className="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-950/60 hover:shadow-green-800/40 hover:scale-[1.02] transition-all duration-300"
-                style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.03em" }}
-              >
-                Start Your Project
-                <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform duration-300" />
-              </Link>
-              <a
-                href="mailto:contact@zoofttechnologies.com"
-                className="text-xs text-gray-500 hover:text-gray-300 text-center transition-colors duration-200"
-                style={{ letterSpacing: "0.04em" }}
-              >
-                or email us directly →
-              </a>
-            </motion.div>
-          </div>
-        </div>
-      </div>
-
       {/* ZONE 2 — Main columns */}
       <div ref={mainRef} className="relative z-10">
         <div
