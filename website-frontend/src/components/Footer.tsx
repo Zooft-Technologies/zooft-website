@@ -131,6 +131,83 @@ const Footer = () => {
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════
+          ZONE 1 — CTA strip
+      ══════════════════════════════════════════════════════════════════════ */}
+      <div
+        ref={topRef}
+        className="relative z-10 border-b border-white/5"
+      >
+        <div className="container mx-auto px-4 sm:px-6 py-14">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+
+            {/* Left: headline */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={topVisible ? { opacity: 1, x: 0 } : {}}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="max-w-lg"
+            >
+              <p
+                className="text-[10px] font-bold text-green-700 uppercase mb-3"
+                style={{ letterSpacing: "0.28em" }}
+              >
+                Ready to start?
+              </p>
+              <h2
+                className="font-extrabold text-white leading-tight"
+                style={{
+                  fontSize: "clamp(1.6rem, 3.5vw, 2.6rem)",
+                  letterSpacing: "-0.03em",
+                }}
+              >
+                Have a project in mind?{" "}
+                <span
+                  className="text-transparent bg-clip-text"
+                  style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}
+                >
+                  Let&apos;s talk.
+                </span>
+              </h2>
+            </motion.div>
+
+            {/* Right: CTA button + contact line */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={topVisible ? { opacity: 1, x: 0 } : {}}
+              transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col gap-4"
+            >
+              <Link
+                href="/contact"
+                className="group inline-flex items-center justify-center gap-3
+                           px-8 py-4 rounded-xl font-bold text-sm text-white
+                           shadow-lg shadow-green-950/60
+                           hover:shadow-green-800/40 hover:scale-[1.02]
+                           transition-all duration-300"
+                style={{
+                  background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
+                  letterSpacing: "0.03em",
+                }}
+              >
+                Start Your Project
+                <ArrowRight
+                  size={15}
+                  className="group-hover:translate-x-1 transition-transform duration-300"
+                />
+              </Link>
+              <a
+                href="mailto:contact@zoofttechnologies.com"
+                className="text-xs text-gray-500 hover:text-gray-300 text-center transition-colors duration-200"
+                style={{ letterSpacing: "0.04em" }}
+              >
+                or email us directly →
+              </a>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════════════════
           ZONE 2 — Oversized brand watermark + main columns
       ══════════════════════════════════════════════════════════════════════ */}
       <div ref={mainRef} className="relative z-10">
@@ -154,7 +231,7 @@ const Footer = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
 
             {/* Brand col — wider */}
-            <FadeCol delay={0} visible={mainVisible} className="lg:col-span-4">
+            <FadeCol delay={0} visible={mainVisible} className="sm:col-span-2 lg:col-span-4">
               {/* Logo + name */}
               <div className="flex items-center gap-3 mb-5">
                 <div
@@ -214,54 +291,61 @@ const Footer = () => {
               </div>
             </FadeCol>
 
-            {/* Quick Links */}
-            <FadeCol delay={0.1} visible={mainVisible} className="lg:col-span-2">
-              <ColHead>Navigate</ColHead>
-              <ul className="space-y-2">
-                {quickLinks.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="group flex items-center gap-2 text-sm text-gray-500
-                                 hover:text-white transition-colors duration-200"
-                    >
-                      <ArrowUpRight
-                        size={11}
-                        className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
-                                   text-green-600 transition-all duration-200"
-                      />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </FadeCol>
+            {/* Navigate + Services — always side by side in a 2-col sub-grid */}
+            <FadeCol delay={0.1} visible={mainVisible} className="sm:col-span-2 lg:col-span-5">
+              <div className="grid grid-cols-2 gap-6">
 
-            {/* Services */}
-            <FadeCol delay={0.18} visible={mainVisible} className="lg:col-span-3">
-              <ColHead>Services</ColHead>
-              <ul className="space-y-2">
-                {serviceLinks.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="group flex items-center gap-2 text-sm text-gray-500
-                                 hover:text-white transition-colors duration-200"
-                    >
-                      <ArrowUpRight
-                        size={11}
-                        className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
-                                   text-green-600 transition-all duration-200"
-                      />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                {/* Quick Links */}
+                <div>
+                  <ColHead>Navigate</ColHead>
+                  <ul className="space-y-2">
+                    {quickLinks.map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          href={link.href}
+                          className="group flex items-center gap-2 text-sm text-gray-500
+                                     hover:text-white transition-colors duration-200"
+                        >
+                          <ArrowUpRight
+                            size={11}
+                            className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
+                                       text-green-600 transition-all duration-200"
+                          />
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Services */}
+                <div>
+                  <ColHead>Services</ColHead>
+                  <ul className="space-y-2">
+                    {serviceLinks.map((link) => (
+                      <li key={link.label}>
+                        <Link
+                          href={link.href}
+                          className="group flex items-center gap-2 text-sm text-gray-500
+                                     hover:text-white transition-colors duration-200"
+                        >
+                          <ArrowUpRight
+                            size={11}
+                            className="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0
+                                       text-green-600 transition-all duration-200"
+                          />
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+              </div>
             </FadeCol>
 
             {/* Contact */}
-            <FadeCol delay={0.26} visible={mainVisible} className="lg:col-span-3">
+            <FadeCol delay={0.26} visible={mainVisible} className="sm:col-span-2 lg:col-span-3">
               <ColHead>Contact</ColHead>
               <ul className="space-y-4">
 
