@@ -230,9 +230,9 @@ export default function ServicesPageContent() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-{/* ════════════════════════════════════════════════════════════════════
+      {/* ════════════════════════════════════════════════════════════════════
           HERO
-      ════════════════════════════════════════════════════════════════════ */}
+        ════════════════════════════════════════════════════════════════════ */}
       <section className="relative overflow-hidden min-h-[92vh] flex items-center">
 
         {/* ── 1. Background image ──────────────────────────────────────────────
@@ -556,7 +556,7 @@ export default function ServicesPageContent() {
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════════════════
+{/* ════════════════════════════════════════════════════════════════════
           PROCESS TIMELINE
       ════════════════════════════════════════════════════════════════════ */}
       <section
@@ -567,26 +567,38 @@ export default function ServicesPageContent() {
         <SectionBg>
           <div className="absolute top-0 left-0 right-0 h-px"
             style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.18), transparent)" }} />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] rounded-full"
-            style={{ background: "radial-gradient(ellipse, rgba(22,163,74,0.06) 0%, transparent 70%)", filter: "blur(50px)" }} />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full"
+            style={{ background: "radial-gradient(ellipse, rgba(22,163,74,0.07) 0%, transparent 65%)", filter: "blur(60px)" }} />
         </SectionBg>
 
         <div className="relative z-10 container mx-auto px-4 sm:px-6">
-          <motion.div className="text-center mb-16" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} custom={0}>
+
+          {/* Section header */}
+          <motion.div
+            className="text-center mb-20"
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={0}
+          >
             <Eyebrow label="How We Work" />
-            <h2 id="process-heading" className="font-extrabold text-white mb-5"
-              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}>
+            <h2
+              id="process-heading"
+              className="font-extrabold text-white mb-5"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}
+            >
               Our{" "}
               <span className="text-transparent bg-clip-text"
                 style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
                 Process
               </span>
             </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto" style={{ lineHeight: 1.85, wordSpacing: "0.04em" }}>
-              A proven four-step methodology that ensures successful project delivery, every time.
+            <p className="text-gray-400 max-w-2xl mx-auto"
+              style={{ lineHeight: 1.85, wordSpacing: "0.04em" }}>
+              A proven four-step methodology that ensures successful project
+              delivery, every time.
             </p>
           </motion.div>
 
+          {/* ── Redesigned timeline ──────────────────────────────────────── */}
           <ProcessTimeline />
         </div>
       </section>
