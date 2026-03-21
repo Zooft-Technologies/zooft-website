@@ -34,7 +34,7 @@ const jsonLd = {
     },
     numberOfEmployees: {
       "@type": "QuantitativeValue",
-      value: 5,
+      value: 10,
     },
   },
 };
