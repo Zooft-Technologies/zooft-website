@@ -3,14 +3,6 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Accordion,
   AccordionContent,
@@ -18,25 +10,17 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import {
-  Code,
-  Globe,
-  DatabaseZap,
-  Smartphone,
-  MessagesSquare,
-  GraduationCap,
-  Check,
-  Star,
-  ArrowRight,
-  Quote,
-  Users,
-  Repeat,
-  Handshake,
-  type LucideIcon,
+  Code, Globe, DatabaseZap, Smartphone, MessagesSquare,
+  GraduationCap, ArrowRight, ArrowUpRight, Quote, Check,
+  Star, Users, Repeat, Handshake, type LucideIcon,
 } from "lucide-react";
 import { services } from "@/data/content";
 import TechLogos from "@/components/TechLogos";
 import { fadeUp } from "@/lib/animations";
+import { ServiceDetailCard } from "@/app/services/Servicedetailcard";
+import { ProcessTimeline } from "@/app/services/Processtimeline";
 
+// ─── Data ─────────────────────────────────────────────────────────────────────
 const serviceIcons: Record<string, LucideIcon> = {
   "software-development": Code,
   "web-development": Globe,
@@ -45,33 +29,6 @@ const serviceIcons: Record<string, LucideIcon> = {
   "it-consultancy": MessagesSquare,
   "dev-training": GraduationCap,
 };
-
-const processSteps = [
-  {
-    step: "01",
-    title: "Discovery",
-    description:
-      "We listen to understand your business goals, challenges, and users before writing a single line of code.",
-  },
-  {
-    step: "02",
-    title: "Planning",
-    description:
-      "We design a detailed project roadmap with clear milestones, architecture decisions, and timelines.",
-  },
-  {
-    step: "03",
-    title: "Development",
-    description:
-      "We build iteratively using agile sprints, with regular demos and feedback loops to keep you in control.",
-  },
-  {
-    step: "04",
-    title: "Launch & Support",
-    description:
-      "We deploy, monitor, and provide ongoing support to ensure your product runs smoothly in production.",
-  },
-];
 
 const engagementModels = [
   {
@@ -130,7 +87,7 @@ const generalFaqs = [
   },
 ];
 
-// JSON-LD structured data for the services page
+// ─── JSON-LD ──────────────────────────────────────────────────────────────────
 const servicesJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
@@ -145,10 +102,7 @@ const servicesJsonLd = {
       name: service.title,
       description: service.description,
       url: `https://zoofttechnologies.com/services/${service.id}`,
-      provider: {
-        "@type": "Organization",
-        name: "Zooft Technologies",
-      },
+      provider: { "@type": "Organization", name: "Zooft Technologies" },
     },
   })),
 };
@@ -159,65 +113,38 @@ const faqJsonLd = {
   mainEntity: generalFaqs.map((faq) => ({
     "@type": "Question",
     name: faq.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: faq.answer,
-    },
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
   })),
 };
 
-function ProcessTimeline() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 0.8", "end 0.6"],
-  });
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+// ─── Shared section background ────────────────────────────────────────────────
+const SectionBg = ({ children }: { children?: React.ReactNode }) => (
+  <div className="absolute inset-0 pointer-events-none" aria-hidden>
+    <div
+      className="absolute inset-0 opacity-[0.042]"
+      style={{
+        backgroundImage: "radial-gradient(circle, #4ade80 1px, transparent 1px)",
+        backgroundSize: "34px 34px",
+      }}
+    />
+    {children}
+  </div>
+);
 
-  return (
-    <div ref={containerRef} className="relative max-w-3xl mx-auto">
-      {/* Static background line */}
-      <div className="absolute left-6 md:left-8 top-0 bottom-0 w-0.5 bg-gray-200" />
-      {/* Animated progress line */}
-      <motion.div
-        className="absolute left-6 md:left-8 top-0 w-0.5 bg-gradient-to-b from-zooft-primary to-zooft-secondary origin-top"
-        style={{ height: lineHeight }}
-      />
+// ─── Eyebrow pill ─────────────────────────────────────────────────────────────
+const Eyebrow = ({ label }: { label: string }) => (
+  <div className="inline-flex items-center gap-3 mb-7 px-5 py-2 rounded-full border border-green-500/25 bg-green-500/10">
+    <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+    <span
+      className="text-xs font-semibold text-green-400 uppercase"
+      style={{ letterSpacing: "0.24em" }}
+    >
+      {label}
+    </span>
+  </div>
+);
 
-      <div className="space-y-12 md:space-y-16">
-        {processSteps.map((step, index) => (
-          <motion.div
-            key={step.step}
-            className="relative flex items-start gap-6 md:gap-8"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={index}
-          >
-            {/* Step circle */}
-            <div className="relative z-10 w-12 h-12 md:w-16 md:h-16 rounded-full bg-gradient-to-br from-zooft-primary to-zooft-secondary flex items-center justify-center shrink-0 shadow-[0_4px_20px_rgba(22,160,133,0.3)]">
-              <span className="text-white font-bold text-sm md:text-base">
-                {step.step}
-              </span>
-            </div>
-
-            {/* Content */}
-            <div className="pt-1 md:pt-3">
-              <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">
-                {step.title}
-              </h3>
-              <p className="text-gray-600 leading-relaxed">
-                {step.description}
-              </p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
+// ─── Page ─────────────────────────────────────────────────────────────────────
 export default function ServicesPageContent() {
   return (
     <>
@@ -230,266 +157,363 @@ export default function ServicesPageContent() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      {/* Hero */}
-      <section className="pt-28 pb-20 md:pt-36 md:pb-28 bg-gradient-to-br from-zooft-primary via-zooft-dark to-zooft-accent text-white overflow-hidden">
-        <div className="container mx-auto text-center">
+      {/* ════════════════════════════════════════════════════════════════════
+          HERO
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden min-h-[92vh] flex items-center">
+
+        {/* Background image — replace with /images/services-hero.jpg */}
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: `url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80')`,
+          }}
+        />
+
+        {/* Overlay stack */}
+        <div className="absolute inset-0 bg-black/65" />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(135deg, rgba(14,71,14,0.35) 0%, rgba(6,182,74,0.08) 100%)" }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: "radial-gradient(ellipse 80% 70% at 50% 46%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.40) 100%)" }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(to top, rgba(6,13,6,0.80) 0%, transparent 50%)" }}
+        />
+
+        {/* Dot-grid texture */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.06]"
+          style={{
+            backgroundImage: "radial-gradient(circle, #4ade80 1px, transparent 1px)",
+            backgroundSize: "34px 34px",
+          }}
+        />
+
+        {/* Content */}
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-28 pb-24 md:pt-36 md:pb-32 flex flex-col items-center text-center">
+
           <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center gap-3 mb-8 px-5 py-2 rounded-full border border-green-500/30"
+            style={{ backdropFilter: "blur(8px)", background: "rgba(22,163,74,0.12)" }}
           >
-            <span className="inline-block px-4 py-1.5 bg-white/15 text-white text-sm font-semibold rounded-full mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <span className="text-xs font-semibold text-green-300 uppercase" style={{ letterSpacing: "0.24em" }}>
               What We Do
             </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Our Services
-            </h1>
           </motion.div>
+
+          <h1
+            className="font-extrabold text-white mb-6 max-w-4xl"
+            style={{ fontSize: "clamp(2.6rem, 6vw, 5rem)", letterSpacing: "-0.03em", lineHeight: 1.06 }}
+            aria-label="Everything Your Business Needs to Grow Digitally"
+          >
+            <span className="block">
+              {["Everything", "Your", "Business"].map((word, i) => (
+                <span key={i} className="inline-block overflow-hidden mr-[0.22em]">
+                  <motion.span
+                    className="inline-block"
+                    initial={{ y: "110%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.55, delay: 0.15 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+            </span>
+            <span className="block">
+              {["Needs", "to", "Grow"].map((word, i) => (
+                <span key={i} className="inline-block overflow-hidden mr-[0.22em]">
+                  <motion.span
+                    className="inline-block text-transparent bg-clip-text"
+                    style={{ backgroundImage: "linear-gradient(90deg, #4ade80 0%, #86efac 100%)" }}
+                    initial={{ y: "110%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.55, delay: 0.39 + i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+              <span className="inline-block overflow-hidden">
+                <motion.span
+                  className="inline-block"
+                  initial={{ y: "110%", opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.55, delay: 0.63, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  Digitally
+                </motion.span>
+              </span>
+            </span>
+          </h1>
+
           <motion.p
-            className="text-lg md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={1}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="text-white/70 max-w-2xl mb-10"
+            style={{ fontSize: "clamp(1rem, 2vw, 1.15rem)", lineHeight: 1.88, letterSpacing: "0.01em", wordSpacing: "0.04em" }}
           >
             From custom software and mobile apps to data analytics and developer
             training — we deliver secure, AI-powered solutions that help
-            businesses scale.
+            businesses in Uganda, East Africa, and beyond scale with confidence.
           </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap justify-center gap-2.5 mb-12"
+          >
+            {["Custom Software", "Web Applications", "Mobile Apps", "Data & Analytics", "IT Consultancy", "Dev Training"].map((chip, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 border border-white/15"
+                style={{ background: "rgba(255,255,255,0.07)", backdropFilter: "blur(6px)", letterSpacing: "0.04em" }}
+              >
+                <span className="w-1 h-1 rounded-full bg-green-400" />
+                {chip}
+              </span>
+            ))}
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col sm:flex-row gap-4 items-center"
+          >
+            <Link
+              href="/contact"
+              className="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-900/50 hover:shadow-green-700/50 hover:scale-[1.02] transition-all duration-300"
+              style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.03em" }}
+            >
+              Start a Project
+              <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform duration-300" />
+            </Link>
+            <Link
+              href="#services-detail"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm text-white border border-white/25 bg-transparent hover:border-green-500/50 hover:bg-green-500/8 transition-all duration-300"
+              style={{ letterSpacing: "0.03em" }}
+            >
+              View Services
+            </Link>
+          </motion.div>
         </div>
+
+        {/* Scroll cue */}
+        <motion.div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+        >
+          <span className="text-[10px] text-white/40 uppercase" style={{ letterSpacing: "0.2em" }}>Scroll</span>
+          <motion.div
+            className="w-px h-8 bg-gradient-to-b from-green-500/60 to-transparent"
+            animate={{ scaleY: [0, 1, 0], originY: 0 }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.div>
       </section>
 
-      {/* Services Detail Grid */}
+      {/* ════════════════════════════════════════════════════════════════════
+          SERVICES DETAIL GRID
+      ════════════════════════════════════════════════════════════════════ */}
       <section
+        id="services-detail"
         aria-labelledby="services-detail-heading"
-        className="py-20 md:py-28 overflow-hidden"
+        className="relative overflow-hidden py-24 md:py-32"
+        style={{ background: "linear-gradient(180deg, #0e1a0e 0%, #0b150b 100%)" }}
       >
-        <div className="container mx-auto">
-          <h2 id="services-detail-heading" className="sr-only">
-            Our Services in Detail
-          </h2>
+        <SectionBg>
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] rounded-full pointer-events-none"
+            style={{ background: "radial-gradient(ellipse, rgba(22,163,74,0.055) 0%, transparent 65%)", filter: "blur(80px)" }}
+          />
+        </SectionBg>
 
-          <div className="space-y-12">
-            {services.map((service) => {
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
+          <motion.div
+            className="text-center mb-20"
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.4 }} custom={0}
+          >
+            <Eyebrow label="Our Services" />
+            <h2
+              id="services-detail-heading"
+              className="font-extrabold text-white mb-5"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}
+            >
+              Everything We{" "}
+              <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+                Build & Deliver
+              </span>
+            </h2>
+            <p className="text-gray-400 max-w-2xl mx-auto" style={{ lineHeight: 1.85, wordSpacing: "0.04em" }}>
+              Six specialised capabilities — each built around the real challenges businesses face in Uganda, East Africa, and beyond.
+            </p>
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <span className="h-px w-10 bg-green-800" />
+              <span className="w-1.5 h-1.5 rounded-full bg-green-600" />
+              <span className="h-px w-4 bg-green-800/50" />
+              <span className="w-1 h-1 rounded-full bg-green-900" />
+              <span className="h-px w-10 bg-green-800" />
+            </div>
+          </motion.div>
+
+          <div className="flex flex-col gap-6">
+            {services.map((service, index) => {
               const Icon = serviceIcons[service.id] || Code;
+              const isEven = index % 2 === 0;
               return (
-                <motion.div
+                <ServiceDetailCard
                   key={service.id}
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.15 }}
-                  custom={0}
-                >
-                  <Card className="bg-white border border-gray-100 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] overflow-hidden hover:shadow-[0_16px_40px_rgba(0,0,0,0.12)] transition-shadow duration-300">
-                    <div className="flex flex-col lg:flex-row">
-                      {/* Left: Info */}
-                      <div className="flex-1 p-8 md:p-10">
-                        <div className="flex items-center gap-4 mb-5">
-                          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-zooft-primary to-zooft-secondary flex items-center justify-center shrink-0">
-                            <Icon className="h-7 w-7 text-white" />
-                          </div>
-                          <CardTitle className="text-2xl font-bold text-gray-900">
-                            {service.title}
-                          </CardTitle>
-                        </div>
-                        <CardDescription className="text-gray-600 text-base leading-relaxed mb-4">
-                          {service.description}
-                        </CardDescription>
-
-                        {/* Testimonial snippet */}
-                        <div className="bg-gray-50 rounded-xl p-4 mb-6 border border-gray-100">
-                          <div className="flex items-start gap-3">
-                            <Quote
-                              size={16}
-                              className="text-zooft-primary shrink-0 mt-1"
-                            />
-                            <div>
-                              <p className="text-gray-600 text-sm italic leading-relaxed">
-                                &ldquo;{service.testimonial.quote}&rdquo;
-                              </p>
-                              <p className="text-gray-900 text-sm font-semibold mt-2">
-                                {service.testimonial.name}
-                              </p>
-                              <p className="text-gray-400 text-xs">
-                                {service.testimonial.role},{" "}
-                                {service.testimonial.company}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-3">
-                          <Button
-                            className="bg-zooft-primary hover:bg-zooft-dark text-white"
-                            asChild
-                          >
-                            <Link
-                              href={`/services/${service.id}`}
-                              className="flex items-center"
-                            >
-                              Learn More{" "}
-                              <ArrowRight className="ml-2" size={16} />
-                            </Link>
-                          </Button>
-                          <Button
-                            variant="outline"
-                            className="border-zooft-primary/30 text-zooft-primary hover:bg-zooft-primary hover:text-white"
-                            asChild
-                          >
-                            <Link href="/contact">Get a Quote</Link>
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Right: Features & Benefits */}
-                      <div className="flex-1 bg-gray-50 p-8 md:p-10">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                          <div>
-                            <h4 className="font-semibold text-gray-900 mb-4 text-sm uppercase tracking-wide">
-                              What You Get
-                            </h4>
-                            <ul className="space-y-3">
-                              {service.features.map((feature, idx) => (
-                                <li
-                                  key={idx}
-                                  className="flex items-start gap-2 text-gray-700 text-sm"
-                                >
-                                  <Check
-                                    size={16}
-                                    className="text-zooft-primary mt-0.5 shrink-0"
-                                  />
-                                  {feature}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-gray-900 mb-4 text-sm uppercase tracking-wide">
-                              Why It Matters
-                            </h4>
-                            <ul className="space-y-3">
-                              {service.benefits.map((benefit, idx) => (
-                                <li
-                                  key={idx}
-                                  className="flex items-start gap-2 text-gray-700 text-sm"
-                                >
-                                  <Star
-                                    size={14}
-                                    className="text-yellow-400 fill-yellow-400 mt-0.5 shrink-0"
-                                  />
-                                  {benefit}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
-                </motion.div>
+                  service={service}
+                  Icon={Icon}
+                  index={index}
+                  isEven={isEven}
+                />
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Process Timeline */}
+      {/* ════════════════════════════════════════════════════════════════════
+          PROCESS TIMELINE — iterative cycle component
+      ════════════════════════════════════════════════════════════════════ */}
       <section
         aria-labelledby="process-heading"
-        className="py-20 md:py-28 bg-gradient-to-b from-gray-50 via-gray-50 to-white overflow-hidden"
+        className="relative overflow-hidden py-24 md:py-32"
+        style={{ background: "linear-gradient(180deg, #060d06 0%, #0a140a 100%)" }}
       >
-        <div className="container mx-auto">
+        <SectionBg>
+          <div
+            className="absolute top-0 left-0 right-0 h-px"
+            style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.18), transparent)" }}
+          />
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full"
+            style={{ background: "radial-gradient(ellipse, rgba(22,163,74,0.07) 0%, transparent 65%)", filter: "blur(60px)" }}
+          />
+        </SectionBg>
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
           <motion.div
-            className="text-center mb-16"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
+            className="text-center mb-20"
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={0}
           >
-            <span className="inline-block px-4 py-1.5 bg-zooft-primary/10 text-zooft-primary text-sm font-semibold rounded-full mb-4">
-              How We Work
-            </span>
+            <Eyebrow label="How We Work" />
             <h2
               id="process-heading"
-              className="text-3xl md:text-4xl font-bold mb-4"
+              className="font-extrabold text-white mb-5"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}
             >
-              Our <span className="gradient-text">Process</span>
+              Our{" "}
+              <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+                Process
+              </span>
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              A proven four-step methodology that ensures successful project
-              delivery, every time.
+            <p className="text-gray-400 max-w-2xl mx-auto" style={{ lineHeight: 1.85, wordSpacing: "0.04em" }}>
+              An iterative, test-driven cycle — not a one-way waterfall. Each phase feeds back into the next,
+              keeping your product improving continuously.
             </p>
           </motion.div>
 
+          {/* Cycle component imported from @/app/services/ProcessTimeline */}
           <ProcessTimeline />
         </div>
       </section>
 
-      {/* Engagement Models */}
+      {/* ════════════════════════════════════════════════════════════════════
+          ENGAGEMENT MODELS
+      ════════════════════════════════════════════════════════════════════ */}
       <section
         aria-labelledby="engagement-heading"
-        className="py-20 md:py-28 overflow-hidden"
+        className="relative overflow-hidden py-24 md:py-32"
+        style={{ background: "linear-gradient(180deg, #0b150b 0%, #0e1a0e 100%)" }}
       >
-        <div className="container mx-auto">
+        <SectionBg>
+          <div
+            className="absolute -top-32 -right-32 w-[440px] h-[440px] rounded-full"
+            style={{ background: "radial-gradient(circle, rgba(22,163,74,0.08) 0%, transparent 65%)", filter: "blur(60px)" }}
+          />
+        </SectionBg>
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
           <motion.div
-            className="text-center mb-14"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
+            className="text-center mb-16"
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={0}
           >
-            <span className="inline-block px-4 py-1.5 bg-zooft-primary/10 text-zooft-primary text-sm font-semibold rounded-full mb-4">
-              Flexible Partnerships
-            </span>
+            <Eyebrow label="Flexible Partnerships" />
             <h2
               id="engagement-heading"
-              className="text-3xl md:text-4xl font-bold mb-4"
+              className="font-extrabold text-white mb-5"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}
             >
-              How We <span className="gradient-text">Engage</span>
+              How We{" "}
+              <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+                Engage
+              </span>
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Choose the engagement model that fits your project scope, timeline,
-              and budget.
+            <p className="text-gray-400 max-w-2xl mx-auto" style={{ lineHeight: 1.85, wordSpacing: "0.04em" }}>
+              Choose the engagement model that fits your project scope, timeline, and budget.
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {engagementModels.map((model, index) => {
               const ModelIcon = model.icon;
               return (
                 <motion.div
                   key={model.title}
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.2 }}
-                  custom={index}
-                  whileHover={{ y: -4 }}
+                  variants={fadeUp} initial="hidden" whileInView="visible"
+                  viewport={{ once: true, amount: 0.2 }} custom={index}
                 >
-                  <Card className="group h-full bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.12)] hover:border-zooft-primary/30 transition-all duration-300 ease-out">
-                    <CardHeader className="pt-10 pb-4 items-center text-center">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-zooft-primary to-zooft-secondary flex items-center justify-center mb-4">
-                        <ModelIcon className="h-8 w-8 text-white" />
+                  <div
+                    className="group relative flex flex-col h-full rounded-2xl overflow-hidden border border-green-900/50 hover:border-green-700/50 hover:shadow-[0_16px_48px_rgba(22,163,74,0.12)] transition-all duration-500"
+                    style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)" }}
+                  >
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-green-500/60 to-transparent scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500" />
+
+                    <div className="flex flex-col flex-1 items-center text-center p-9">
+                      <div
+                        className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 border border-green-500/22 group-hover:border-green-500/40 group-hover:scale-110 transition-all duration-500"
+                        style={{ background: "rgba(22,163,74,0.12)" }}
+                      >
+                        <ModelIcon className="h-7 w-7 text-green-400" strokeWidth={1.7} />
                       </div>
-                      <CardTitle className="text-xl font-bold text-gray-900">
+                      <h3
+                        className="font-bold text-white mb-3 group-hover:text-green-100 transition-colors duration-300"
+                        style={{ fontSize: "1.15rem", letterSpacing: "-0.015em" }}
+                      >
                         {model.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="pb-10 text-center">
-                      <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                        {model.description}
-                      </p>
-                      <div className="inline-block bg-zooft-light rounded-full px-4 py-1.5">
-                        <p className="text-zooft-primary text-xs font-semibold">
+                      </h3>
+                      <p className="text-gray-400 text-sm leading-[1.85] mb-5 flex-1">{model.description}</p>
+                      <div
+                        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-green-900/50"
+                        style={{ background: "rgba(22,163,74,0.06)" }}
+                      >
+                        <span className="w-1 h-1 rounded-full bg-green-600" />
+                        <p className="text-green-600 text-[11px] font-semibold" style={{ letterSpacing: "0.04em" }}>
                           Best for: {model.bestFor}
                         </p>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                    <div className="absolute bottom-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-green-900/70 to-transparent" />
+                  </div>
                 </motion.div>
               );
             })}
@@ -497,18 +521,12 @@ export default function ServicesPageContent() {
 
           <motion.div
             className="text-center mt-10"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={3}
           >
             <p className="text-gray-500 text-sm">
               Not sure which model fits?{" "}
-              <Link
-                href="/contact"
-                className="text-zooft-primary font-semibold hover:underline"
-              >
+              <Link href="/contact" className="text-green-500 font-semibold hover:text-green-400 transition-colors duration-200">
                 Let&apos;s talk
               </Link>{" "}
               — we&apos;ll help you find the right fit.
@@ -517,32 +535,40 @@ export default function ServicesPageContent() {
         </div>
       </section>
 
-      {/* Technologies */}
+      {/* ════════════════════════════════════════════════════════════════════
+          TECHNOLOGIES
+      ════════════════════════════════════════════════════════════════════ */}
       <section
         aria-labelledby="tech-heading"
-        className="py-20 md:py-28 bg-gradient-to-b from-gray-50 via-gray-50 to-white overflow-hidden"
+        className="relative overflow-hidden py-24 md:py-32"
+        style={{ background: "linear-gradient(180deg, #060d06 0%, #0b150b 100%)" }}
       >
-        <div className="container mx-auto">
+        <SectionBg>
+          <div
+            className="absolute top-0 left-0 right-0 h-px"
+            style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.15), transparent)" }}
+          />
+        </SectionBg>
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
           <motion.div
-            className="text-center mb-14"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
+            className="text-center mb-16"
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={0}
           >
-            <span className="inline-block px-4 py-1.5 bg-zooft-primary/10 text-zooft-primary text-sm font-semibold rounded-full mb-4">
-              Our Stack
-            </span>
+            <Eyebrow label="Our Stack" />
             <h2
               id="tech-heading"
-              className="text-3xl md:text-4xl font-bold mb-4"
+              className="font-extrabold text-white mb-5"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}
             >
-              Technologies We <span className="gradient-text">Use</span>
+              Technologies We{" "}
+              <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+                Use
+              </span>
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Modern tools and frameworks to build fast, secure, and scalable
-              solutions.
+            <p className="text-gray-400 max-w-2xl mx-auto" style={{ lineHeight: 1.85, wordSpacing: "0.04em" }}>
+              Modern tools and frameworks to build fast, secure, and scalable solutions.
             </p>
           </motion.div>
 
@@ -550,54 +576,66 @@ export default function ServicesPageContent() {
         </div>
       </section>
 
-      {/* FAQ */}
+      {/* ════════════════════════════════════════════════════════════════════
+          FAQ
+      ════════════════════════════════════════════════════════════════════ */}
       <section
         aria-labelledby="faq-heading"
-        className="py-20 md:py-28 overflow-hidden"
+        className="relative overflow-hidden py-24 md:py-32"
+        style={{ background: "linear-gradient(180deg, #0e1a0e 0%, #0b150b 100%)" }}
       >
-        <div className="container mx-auto">
+        <SectionBg>
+          <div
+            className="absolute -bottom-32 -left-32 w-[440px] h-[440px] rounded-full"
+            style={{ background: "radial-gradient(circle, rgba(22,163,74,0.07) 0%, transparent 65%)", filter: "blur(60px)" }}
+          />
+        </SectionBg>
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
           <motion.div
-            className="text-center mb-14"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
+            className="text-center mb-16"
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={0}
           >
-            <span className="inline-block px-4 py-1.5 bg-zooft-primary/10 text-zooft-primary text-sm font-semibold rounded-full mb-4">
-              Got Questions?
-            </span>
+            <Eyebrow label="Got Questions?" />
             <h2
               id="faq-heading"
-              className="text-3xl md:text-4xl font-bold mb-4"
+              className="font-extrabold text-white mb-5"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}
             >
               Frequently Asked{" "}
-              <span className="gradient-text">Questions</span>
+              <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+                Questions
+              </span>
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-gray-400 max-w-2xl mx-auto" style={{ lineHeight: 1.85 }}>
               Everything you need to know about working with us.
             </p>
           </motion.div>
 
           <motion.div
             className="max-w-3xl mx-auto"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            custom={1}
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.1 }} custom={1}
           >
-            <Accordion type="single" collapsible className="space-y-4">
+            <Accordion type="single" collapsible className="space-y-3">
               {generalFaqs.map((faq, idx) => (
                 <AccordionItem
                   key={idx}
                   value={`faq-${idx}`}
-                  className="bg-white border border-gray-100 rounded-2xl px-6 shadow-[0_4px_12px_rgba(0,0,0,0.04)] data-[state=open]:shadow-[0_8px_24px_rgba(0,0,0,0.08)] data-[state=open]:border-zooft-primary/20 transition-all"
+                  className="rounded-2xl px-6 overflow-hidden border border-green-900/50 data-[state=open]:border-green-700/50 transition-all duration-300"
+                  style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)" }}
                 >
-                  <AccordionTrigger className="text-left font-semibold text-gray-900 hover:text-zooft-primary py-5 text-base [&[data-state=open]]:text-zooft-primary">
+                  <AccordionTrigger
+                    className="text-left font-semibold text-gray-300 hover:text-green-400 py-5 text-sm [&[data-state=open]]:text-green-400 transition-colors duration-200"
+                    style={{ letterSpacing: "0.005em" }}
+                  >
                     {faq.question}
                   </AccordionTrigger>
-                  <AccordionContent className="text-gray-600 leading-relaxed pb-5">
+                  <AccordionContent
+                    className="text-gray-400 leading-relaxed pb-5 text-sm"
+                    style={{ lineHeight: 1.85 }}
+                  >
                     {faq.answer}
                   </AccordionContent>
                 </AccordionItem>
@@ -607,61 +645,87 @@ export default function ServicesPageContent() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 md:py-28 bg-gradient-to-br from-zooft-primary via-zooft-dark to-zooft-accent text-white overflow-hidden">
-        <div className="container mx-auto text-center">
+      {/* ════════════════════════════════════════════════════════════════════
+          CTA
+      ════════════════════════════════════════════════════════════════════ */}
+      <section
+        className="relative overflow-hidden py-28 md:py-36"
+        style={{ background: "linear-gradient(160deg, #060d06 0%, #0a140a 50%, #071007 100%)" }}
+      >
+        <SectionBg>
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full"
+            style={{ background: "radial-gradient(ellipse, rgba(22,163,74,0.11) 0%, transparent 60%)", filter: "blur(80px)" }}
+          />
+          <div
+            className="absolute top-0 left-0 right-0 h-px"
+            style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.22), transparent)" }}
+          />
+          {[320, 480, 640].map((size, i) => (
+            <motion.div
+              key={i}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-green-500/10 pointer-events-none hidden md:block"
+              style={{ width: size, height: size }}
+              animate={{ scale: [1, 1.04, 1], opacity: [0.4, 0.8, 0.4] }}
+              transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.8 }}
+            />
+          ))}
+        </SectionBg>
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 text-center">
           <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={0}
           >
-            <span className="inline-block px-4 py-1.5 bg-white/15 text-white text-sm font-semibold rounded-full mb-4">
-              Let&apos;s Get Started
-            </span>
+            <Eyebrow label="Let's Get Started" />
           </motion.div>
 
           <motion.h2
-            className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={1}
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={1}
+            className="font-extrabold text-white mb-6"
+            style={{ fontSize: "clamp(2rem, 5vw, 3.8rem)", letterSpacing: "-0.03em", lineHeight: 1.07 }}
           >
-            Have a Project in Mind?
+            Have a Project{" "}
+            <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+              in Mind?
+            </span>
           </motion.h2>
 
           <motion.p
-            className="text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={2}
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={2}
+            className="text-gray-400 max-w-2xl mx-auto mb-12"
+            style={{ fontSize: "1.1rem", lineHeight: 1.88, wordSpacing: "0.04em" }}
           >
-            Tell us about your project and let&apos;s explore how our services
-            can help you achieve your goals.
+            Tell us about your project and let&apos;s explore how our services can help you achieve your goals.
           </motion.p>
 
           <motion.div
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={3}
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }} custom={3}
+            className="flex flex-col sm:flex-row gap-4 justify-center mb-14"
           >
-            <Button
-              size="lg"
-              className="bg-white text-zooft-primary hover:bg-white/90 px-8 py-6 text-lg font-semibold"
-              asChild
+            <Link
+              href="/contact"
+              className="group inline-flex items-center justify-center gap-3 px-9 py-4 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-900/50 hover:shadow-green-700/50 hover:scale-[1.02] transition-all duration-300"
+              style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.03em" }}
             >
-              <Link href="/contact" className="flex items-center">
-                Contact Us <ArrowRight className="ml-2" size={18} />
-              </Link>
-            </Button>
+              Contact Us
+              <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform duration-300" />
+            </Link>
+          </motion.div>
+
+          <motion.div
+            variants={fadeUp} initial="hidden" whileInView="visible"
+            viewport={{ once: true, amount: 0.5 }} custom={4}
+            className="flex items-center justify-center gap-4"
+          >
+            <span className="h-px w-12 bg-green-800" />
+            <p className="text-sm font-semibold italic text-green-700" style={{ letterSpacing: "0.07em" }}>
+              The better way to do it.
+            </p>
+            <span className="h-px w-12 bg-green-800" />
           </motion.div>
         </div>
       </section>

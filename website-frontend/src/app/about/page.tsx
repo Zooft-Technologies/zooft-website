@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import AboutPageContent from "./AboutPageContent";
+import AboutPageContent from "@/app/about/AboutPageContent";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -34,7 +34,7 @@ const jsonLd = {
     },
     numberOfEmployees: {
       "@type": "QuantitativeValue",
-      value: 5,
+      value: 10,
     },
   },
 };
