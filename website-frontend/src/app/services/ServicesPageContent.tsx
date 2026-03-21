@@ -3,28 +3,9 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import Link from "next/link";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import {
-  Code,
-  Globe,
-  DatabaseZap,
-  Smartphone,
-  MessagesSquare,
-  GraduationCap,
-  Check,
-  Star,
-  ArrowRight,
-  ArrowUpRight,
-  Quote,
-  Users,
-  Repeat,
-  Handshake,
-  type LucideIcon,
+import {  Accordion, AccordionContent, AccordionItem, AccordionTrigger,} from "@/components/ui/accordion";
+import {Code, Globe, DatabaseZap, Smartphone, MessagesSquare,GraduationCap, Check, Star,
+  ArrowRight, ArrowUpRight, Quote, Users, Repeat, Handshake, type LucideIcon,
 } from "lucide-react";
 import { services } from "@/data/content";
 import TechLogos from "@/components/TechLogos";
@@ -248,47 +229,245 @@ export default function ServicesPageContent() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      {/* ════════════════════════════════════════════════════════════════════
+{/* ════════════════════════════════════════════════════════════════════
           HERO
       ════════════════════════════════════════════════════════════════════ */}
-      <section
-        className="relative overflow-hidden pt-32 pb-24 md:pt-40 md:pb-32"
-        style={{ background: "linear-gradient(160deg, #060d06 0%, #0b150b 50%, #0e1a0e 100%)" }}
-      >
-        <SectionBg>
-          <div className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full"
-            style={{ background: "radial-gradient(circle, rgba(22,163,74,0.10) 0%, transparent 65%)", filter: "blur(72px)" }} />
-          <div className="absolute -bottom-32 -right-32 w-[480px] h-[480px] rounded-full"
-            style={{ background: "radial-gradient(circle, rgba(22,163,74,0.07) 0%, transparent 65%)", filter: "blur(60px)" }} />
-        </SectionBg>
+      <section className="relative overflow-hidden min-h-[92vh] flex items-center">
 
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 text-center">
-          <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
-            <Eyebrow label="What We Do" />
+        {/* ── 1. Background image ──────────────────────────────────────────────
+            Replace with your own image, e.g. "/images/services-hero.jpg"
+            Ideal: a high-res photo of a dev team at monitors, a server room,
+            or an abstract tech workspace — something that reads "craft + code".
+        ─────────────────────────────────────────────────────────────────────── */}
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: `url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80')`,
+          }}
+        />
+
+        {/* ── 2. Overlay stack ─────────────────────────────────────────────────
+            Layer A – deep darken (keeps text readable over any image)
+            Layer B – brand-green tint (ties image into the green palette)
+            Layer C – radial spotlight on the content area
+            Layer D – bottom vignette (grounds the section)
+        ─────────────────────────────────────────────────────────────────────── */}
+        <div className="absolute inset-0 bg-black/65" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(14,71,14,0.35) 0%, rgba(6,182,74,0.08) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 80% 70% at 50% 46%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.40) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, rgba(6,13,6,0.80) 0%, transparent 50%)",
+          }}
+        />
+
+        {/* ── 3. Dot-grid texture ──────────────────────────────────────────── */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, #4ade80 1px, transparent 1px)",
+            backgroundSize: "34px 34px",
+          }}
+        />
+
+        {/* ── 4. Content ───────────────────────────────────────────────────── */}
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-28 pb-24 md:pt-36 md:pb-32 flex flex-col items-center text-center">
+
+          {/* Eyebrow */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-flex items-center gap-3 mb-8 px-5 py-2 rounded-full border border-green-500/30 bg-green-500/12"
+            style={{ backdropFilter: "blur(8px)", background: "rgba(22,163,74,0.12)" }}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <span
+              className="text-xs font-semibold text-green-300 uppercase"
+              style={{ letterSpacing: "0.24em" }}
+            >
+              What We Do
+            </span>
           </motion.div>
 
-          <motion.h1
-            variants={fadeUp} initial="hidden" animate="visible" custom={1}
-            className="font-extrabold text-white mb-6"
-            style={{ fontSize: "clamp(2.4rem, 5.5vw, 4.2rem)", letterSpacing: "-0.03em", lineHeight: 1.07 }}
+          {/* Headline — word-by-word reveal */}
+          <h1
+            className="font-extrabold text-white mb-6 max-w-4xl"
+            style={{
+              fontSize: "clamp(2.6rem, 6vw, 5rem)",
+              letterSpacing: "-0.03em",
+              lineHeight: 1.06,
+            }}
+            aria-label="Everything Your Business Needs to Grow Digitally"
           >
-            Our{" "}
-            <span className="text-transparent bg-clip-text"
-              style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
-              Services
+            {/* Line 1 */}
+            <span className="block">
+              {["Everything", "Your", "Business"].map((word, i) => (
+                <span key={i} className="inline-block overflow-hidden mr-[0.22em]">
+                  <motion.span
+                    className="inline-block"
+                    initial={{ y: "110%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.15 + i * 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
             </span>
-          </motion.h1>
+            {/* Line 2 — gradient words */}
+            <span className="block">
+              {["Needs", "to", "Grow"].map((word, i) => (
+                <span key={i} className="inline-block overflow-hidden mr-[0.22em]">
+                  <motion.span
+                    className="inline-block text-transparent bg-clip-text"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(90deg, #4ade80 0%, #86efac 100%)",
+                    }}
+                    initial={{ y: "110%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.39 + i * 0.08,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+              {/* Last word white */}
+              <span className="inline-block overflow-hidden">
+                <motion.span
+                  className="inline-block"
+                  initial={{ y: "110%", opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.55, delay: 0.63, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  Digitally
+                </motion.span>
+              </span>
+            </span>
+          </h1>
 
+          {/* Sub-copy */}
           <motion.p
-            variants={fadeUp} initial="hidden" animate="visible" custom={2}
-            className="text-gray-400 max-w-2xl mx-auto"
-            style={{ fontSize: "1.1rem", lineHeight: 1.85, wordSpacing: "0.03em" }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="text-white/70 max-w-2xl mb-10"
+            style={{
+              fontSize: "clamp(1rem, 2vw, 1.15rem)",
+              lineHeight: 1.88,
+              letterSpacing: "0.01em",
+              wordSpacing: "0.04em",
+            }}
           >
             From custom software and mobile apps to data analytics and developer
             training — we deliver secure, AI-powered solutions that help
-            businesses scale.
+            businesses in Uganda, East Africa, and beyond scale with confidence.
           </motion.p>
+
+          {/* Service chip strip */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-wrap justify-center gap-2.5 mb-12"
+          >
+            {[
+              "Custom Software",
+              "Web Applications",
+              "Mobile Apps",
+              "Data & Analytics",
+              "IT Consultancy",
+              "Dev Training",
+            ].map((chip, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 border border-white/15"
+                style={{
+                  background: "rgba(255,255,255,0.07)",
+                  backdropFilter: "blur(6px)",
+                  letterSpacing: "0.04em",
+                }}
+              >
+                <span className="w-1 h-1 rounded-full bg-green-400" />
+                {chip}
+              </span>
+            ))}
+          </motion.div>
+
+          {/* CTA row */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col sm:flex-row gap-4 items-center"
+          >
+            <Link
+              href="/contact"
+              className="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-900/50 hover:shadow-green-700/50 hover:scale-[1.02] transition-all duration-300"
+              style={{
+                background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)",
+                letterSpacing: "0.03em",
+              }}
+            >
+              Start a Project
+              <ArrowRight
+                size={15}
+                className="group-hover:translate-x-0.5 transition-transform duration-300"
+              />
+            </Link>
+            <Link
+              href="#services-detail"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm text-white border border-white/25 bg-transparent hover:border-green-500/50 hover:bg-green-500/8 transition-all duration-300"
+              style={{ letterSpacing: "0.03em" }}
+            >
+              View Services
+            </Link>
+          </motion.div>
         </div>
+
+        {/* ── 5. Scroll cue ──────────────────────────────────────────────────── */}
+        <motion.div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+        >
+          <span
+            className="text-[10px] text-white/40 uppercase"
+            style={{ letterSpacing: "0.2em" }}
+          >
+            Scroll
+          </span>
+          <motion.div
+            className="w-px h-8 bg-gradient-to-b from-green-500/60 to-transparent"
+            animate={{ scaleY: [0, 1, 0], originY: 0 }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </motion.div>
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
