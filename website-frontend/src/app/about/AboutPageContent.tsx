@@ -19,7 +19,7 @@ const stats = [
   { number: 25, suffix: "+", label: "Projects Delivered",  icon: TrendingUp   },
   { number: 20, suffix: "+", label: "Happy Clients",        icon: Users        },
   { number: 10, suffix: "+", label: "Team Members",         icon: CheckCircle2 },
-  { number: 98, suffix: "%", label: "Client Satisfaction",  icon: Star         },
+  { number: 100, suffix: "%", label: "Client Satisfaction",  icon: Star         },
 ];
 
 const testimonials = [
@@ -143,7 +143,7 @@ export default function AboutPageContent() {
                 className="font-extrabold text-white mb-8"
                 style={{ fontSize: "clamp(2.4rem, 5.5vw, 4.2rem)", letterSpacing: "-0.03em", lineHeight: 1.06 }}
               >
-                <RevealHeadline delay={0.1}>Building the Future of</RevealHeadline>
+                <RevealHeadline delay={0.1}>Build the Future of</RevealHeadline>
                 <br />
                 <span className="text-transparent bg-clip-text inline-block" style={{ backgroundImage: "linear-gradient(90deg, #4ade80 0%, #16a34a 100%)" }}>
                   <RevealHeadline delay={0.35}>Technology in East Africa</RevealHeadline>
@@ -251,7 +251,7 @@ export default function AboutPageContent() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ delay: 1.3, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <span className="text-3xl font-black text-green-400 leading-none" style={{ letterSpacing: "-0.04em" }}>98%</span>
+                  <span className="text-3xl font-black text-green-400 leading-none" style={{ letterSpacing: "-0.04em" }}>100%</span>
                   <span className="text-[10px] font-semibold text-gray-400 uppercase mt-1" style={{ letterSpacing: "0.12em" }}>Satisfaction</span>
                 </motion.div>
               </div>
