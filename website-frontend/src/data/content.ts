@@ -254,18 +254,33 @@ export const teamMembers: TeamMember[] = [
 
 export const companyInfo = {
   name: 'Zooft Technologies',
-  tagline: 'Innovative Technology Solutions for Modern Businesses',
-  description: 'We build secure, AI-powered software solutions — custom web and mobile apps, data analytics, IT consultancy, and developer training — that help businesses scale faster and operate smarter.',
+  tagline: 'The better way to do it.',
+  description: 'We are a Kampala-based software company building secure, AI-powered digital products — custom web and mobile apps, data analytics platforms, IT consultancy, and developer training — that help businesses across Uganda, East Africa, and the world move faster and operate smarter.',
   founded: '2025',
   location: 'Nakawa, Kampala, Uganda',
-  mission: 'To empower businesses and individuals with secure, AI-powered software solutions that drive growth, efficiency, and competitive advantage in the digital age.',
-  vision: 'To become the leading technology partner for businesses across Uganda and East Africa, fostering digital transformation and building the next generation of tech talent.',
+  mission: 'To build software that actually works for the businesses using it — starting in Uganda, growing across East Africa, and competing with the best anywhere in the world. We write clean, secure code around real workflows, not around what looks good on a slide.',
+  vision: 'A future where the most ambitious businesses in Africa turn to a company built right here in Kampala — where technology made on this continent solves problems on this continent first, then takes on the rest of the world. We are building that company.',
   values: [
-    { title: 'Innovation', description: 'We embrace emerging technologies and creative problem-solving to deliver solutions that keep our clients ahead of the curve.' },
-    { title: 'Integrity', description: 'We build trust through transparency, honest communication, and doing the right thing — even when no one is watching.' },
-    { title: 'Customer Focus', description: 'Every line of code we write starts with understanding your business goals, challenges, and the people who use your products.' },
-    { title: 'Excellence', description: 'We hold ourselves to the highest standards of quality — from clean, secure code to pixel-perfect interfaces and reliable delivery.' },
-    { title: 'Collaboration', description: 'We work as an extension of your team, combining our technical expertise with your domain knowledge to build better products together.' },
+    {
+      title: 'Innovation',
+      description: 'We stay close to what is happening in technology so our clients do not have to. When a better tool exists, we learn it, test it, and bring it to the table.'
+    },
+    {
+      title: 'Integrity',
+      description: 'We say what we mean, deliver what we promise, and tell you early when something is not going to plan. Trust is built slowly and lost quickly — we take that seriously.'
+    },
+    {
+      title: 'Customer Focus',
+      description: 'We take time to understand how your business actually runs before writing a single line of code. The best software comes from understanding the problem, not rushing to the solution.'
+    },
+    {
+      title: 'Excellence',
+      description: 'Clean code, secure systems, and interfaces that work properly across every device. We hold the same standard whether the client is a startup or an established institution.'
+    },
+    {
+      title: 'Collaboration',
+      description: 'You know your business better than we ever will. We bring the technical depth — you bring the domain knowledge — and together we build something neither of us could have built alone.'
+    },
   ],
   contact: {
     email: 'contact@zoofttechnologies.com',
