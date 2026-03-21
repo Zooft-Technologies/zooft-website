@@ -10,6 +10,7 @@ import {Code, Globe, DatabaseZap, Smartphone, MessagesSquare,GraduationCap, Chec
 import { services } from "@/data/content";
 import TechLogos from "@/components/TechLogos";
 import { fadeUp } from "@/lib/animations";
+import { ServiceDetailCard } from "@/app/services/Servicedetailcard";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const serviceIcons: Record<string, LucideIcon> = {
@@ -472,138 +473,83 @@ export default function ServicesPageContent() {
 
       {/* ════════════════════════════════════════════════════════════════════
           SERVICES DETAIL GRID
-      ════════════════════════════════════════════════════════════════════ */}
+          ════════════════════════════════════════════════════════════════════ */}
       <section
+        id="services-detail"
         aria-labelledby="services-detail-heading"
         className="relative overflow-hidden py-24 md:py-32"
         style={{ background: "linear-gradient(180deg, #0e1a0e 0%, #0b150b 100%)" }}
       >
-        <SectionBg />
+        <SectionBg>
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[600px] rounded-full pointer-events-none"
+            style={{
+              background: "radial-gradient(ellipse, rgba(22,163,74,0.055) 0%, transparent 65%)",
+              filter: "blur(80px)",
+            }}
+          />
+        </SectionBg>
 
         <div className="relative z-10 container mx-auto px-4 sm:px-6">
-          <h2 id="services-detail-heading" className="sr-only">Our Services in Detail</h2>
+          {/* Section header */}
+          <motion.div
+            className="text-center mb-20"
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.4 }}
+            custom={0}
+          >
+            <Eyebrow label="Our Services" />
+            <h2
+              id="services-detail-heading"
+              className="font-extrabold text-white mb-5"
+              style={{
+                fontSize: "clamp(2rem, 4.5vw, 3.4rem)",
+                letterSpacing: "-0.03em",
+                lineHeight: 1.08,
+              }}
+            >
+              Everything We{" "}
+              <span
+                className="text-transparent bg-clip-text"
+                style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}
+              >
+                Build & Deliver
+              </span>
+            </h2>
+            <p
+              className="text-gray-400 max-w-2xl mx-auto"
+              style={{ lineHeight: 1.85, wordSpacing: "0.04em" }}
+            >
+              Six specialised capabilities — each built around the real
+              challenges businesses face in Uganda, East Africa, and beyond.
+            </p>
 
-          <div className="space-y-8">
-            {services.map((service) => {
+            {/* Decorative rule */}
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <span className="h-px w-10 bg-green-800" />
+              <span className="w-1.5 h-1.5 rounded-full bg-green-600" />
+              <span className="h-px w-4 bg-green-800/50" />
+              <span className="w-1 h-1 rounded-full bg-green-900" />
+              <span className="h-px w-10 bg-green-800" />
+            </div>
+          </motion.div>
+
+          {/* Service cards */}
+          <div className="flex flex-col gap-6">
+            {services.map((service, index) => {
               const Icon = serviceIcons[service.id] || Code;
+              const isEven = index % 2 === 0;
+
               return (
-                <motion.div
+                <ServiceDetailCard
                   key={service.id}
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.12 }}
-                  custom={0}
-                >
-                  <div className="group relative rounded-3xl overflow-hidden border border-green-900/50 hover:border-green-700/50 transition-all duration-500"
-                    style={{
-                      background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)",
-                      boxShadow: "0 8px 40px rgba(0,0,0,0.45)",
-                    }}>
-                    {/* Top accent bar */}
-                    <div className="h-0.5 w-full"
-                      style={{ background: "linear-gradient(to right, transparent, #16a34a, #4ade80, transparent)" }} />
-
-                    {/* Corner glow on hover */}
-                    <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                      style={{ background: "radial-gradient(circle, rgba(22,163,74,0.14) 0%, transparent 70%)", filter: "blur(24px)" }} />
-
-                    <div className="flex flex-col lg:flex-row">
-                      {/* Left: Info */}
-                      <div className="flex-1 p-8 md:p-10">
-                        <div className="flex items-center gap-4 mb-6">
-                          <div className="w-13 h-13 rounded-xl flex items-center justify-center shrink-0 border border-green-500/22"
-                            style={{ background: "rgba(22,163,74,0.14)", width: 52, height: 52 }}>
-                            <Icon className="h-6 w-6 text-green-400" strokeWidth={1.8} />
-                          </div>
-                          <h3
-                            className="font-bold text-white group-hover:text-green-100 transition-colors duration-300"
-                            style={{ fontSize: "1.35rem", letterSpacing: "-0.02em" }}
-                          >
-                            {service.title}
-                          </h3>
-                        </div>
-
-                        <p className="text-gray-400 text-sm leading-[1.85] mb-6" style={{ wordSpacing: "0.03em" }}>
-                          {service.description}
-                        </p>
-
-                        {/* Testimonial snippet */}
-                        <div className="rounded-2xl p-5 mb-7 border border-green-900/40"
-                          style={{ background: "rgba(22,163,74,0.05)" }}>
-                          <div className="flex items-start gap-3">
-                            <Quote size={15} className="text-green-700 shrink-0 mt-0.5" />
-                            <div>
-                              <p className="text-gray-400 text-xs italic leading-relaxed mb-2">
-                                &ldquo;{service.testimonial.quote}&rdquo;
-                              </p>
-                              <p className="text-white text-xs font-semibold">{service.testimonial.name}</p>
-                              <p className="text-gray-500 text-[11px]">
-                                {service.testimonial.role}, {service.testimonial.company}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-3">
-                          <Link
-                            href={`/services/${service.id}`}
-                            className="group/btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white transition-all duration-300 hover:scale-[1.02]"
-                            style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.02em" }}
-                          >
-                            Learn More
-                            <ArrowRight size={14} className="group-hover/btn:translate-x-0.5 transition-transform duration-300" />
-                          </Link>
-                          <Link
-                            href="/contact"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm text-white border border-white/20 bg-transparent hover:border-green-500/50 hover:bg-green-500/8 transition-all duration-300"
-                            style={{ letterSpacing: "0.02em" }}
-                          >
-                            Get a Quote
-                          </Link>
-                        </div>
-                      </div>
-
-                      {/* Right: Features & Benefits */}
-                      <div className="flex-1 p-8 md:p-10 border-t border-green-900/30 lg:border-t-0 lg:border-l lg:border-green-900/30">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                          <div>
-                            <h4
-                              className="font-bold text-green-500 mb-4 text-[10px] uppercase"
-                              style={{ letterSpacing: "0.22em" }}
-                            >
-                              What You Get
-                            </h4>
-                            <ul className="space-y-3">
-                              {service.features.map((feature, idx) => (
-                                <li key={idx} className="flex items-start gap-2.5 text-gray-400 text-sm">
-                                  <Check size={14} className="text-green-500 mt-0.5 shrink-0" strokeWidth={2.5} />
-                                  {feature}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <h4
-                              className="font-bold text-green-500 mb-4 text-[10px] uppercase"
-                              style={{ letterSpacing: "0.22em" }}
-                            >
-                              Why It Matters
-                            </h4>
-                            <ul className="space-y-3">
-                              {service.benefits.map((benefit, idx) => (
-                                <li key={idx} className="flex items-start gap-2.5 text-gray-400 text-sm">
-                                  <Star size={13} className="text-green-400 fill-green-400 mt-0.5 shrink-0" />
-                                  {benefit}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
+                  service={service}
+                  Icon={Icon}
+                  index={index}
+                  isEven={isEven}
+                />
               );
             })}
           </div>
