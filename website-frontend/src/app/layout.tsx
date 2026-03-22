@@ -65,7 +65,7 @@ export default function RootLayout({
       <body>
         <div className="min-h-screen">
           <Navbar />
-          <main>{children}</main>
+          <main className="relative">{children}</main>
           <Footer />
         </div>
         <Toaster />
