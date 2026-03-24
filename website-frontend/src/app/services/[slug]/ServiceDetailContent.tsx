@@ -36,7 +36,7 @@ const serviceImages: Record<string, string> = {
   "data-analytics":       "/images/Data Analytics & Insights.jpg",
   "mobile-development":   "/images/Mobile App Development.jpg",
   "it-consultancy":       "/images/IT Consultancy.jpg",
-  "dev-training":         "/images/custom software development.jpg",
+  "dev-training":         "/images/software development training.jpg",
 };
 
 // ─── Shared decorations ───────────────────────────────────────────────────────
@@ -294,25 +294,6 @@ export default function ServiceDetailContent({ service }: { service: Service }) 
                     </span>
                   </motion.div>
                 </div>
-
-                {/* Floating feature-count badge — bottom-right */}
-                <motion.div
-                  className="absolute -bottom-4 -right-4 z-20 px-5 py-3 rounded-2xl flex flex-col items-center"
-                  style={{
-                    background: "linear-gradient(135deg, #16a34a, #15803d)",
-                    boxShadow: "0 8px 28px rgba(22,163,74,0.40)",
-                  }}
-                  initial={{ opacity: 0, scale: 0.7, rotate: -6 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  transition={{ delay: 1.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <span className="text-2xl font-black text-white leading-none" style={{ letterSpacing: "-0.04em" }}>
-                    {service.features.length}+
-                  </span>
-                  <span className="text-[9px] font-bold text-white/75 uppercase mt-0.5" style={{ letterSpacing: "0.12em" }}>
-                    Features
-                  </span>
-                </motion.div>
               </div>
             </motion.div>
           </div>
