@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Accordion,
   AccordionContent,
@@ -26,6 +27,16 @@ const serviceIcons: Record<string, LucideIcon> = {
   "mobile-development":   Smartphone,
   "it-consultancy":       MessagesSquare,
   "dev-training":         GraduationCap,
+};
+
+// ─── Hero image map (/public/images/) ─────────────────────────────────────────
+const serviceImages: Record<string, string> = {
+  "software-development": "/images/custom software development.jpg",
+  "web-development":      "/images/Web Application Development.jpg",
+  "data-analytics":       "/images/Data Analytics & Insights.jpg",
+  "mobile-development":   "/images/Mobile App Development.jpg",
+  "it-consultancy":       "/images/IT Consultancy.jpg",
+  "dev-training":         "/images/custom software development.jpg",
 };
 
 // ─── Shared decorations ───────────────────────────────────────────────────────
@@ -78,6 +89,7 @@ const RevealHeadline = ({
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function ServiceDetailContent({ service }: { service: Service }) {
   const Icon = serviceIcons[service.id] || Code;
+  const heroImage = serviceImages[service.id] || serviceImages['software-development'];
   const currentIndex = services.findIndex((s) => s.id === service.id);
   const prevService  = currentIndex > 0 ? services[currentIndex - 1] : null;
   const nextService  = currentIndex < services.length - 1 ? services[currentIndex + 1] : null;
@@ -113,31 +125,29 @@ export default function ServiceDetailContent({ service }: { service: Service }) 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
       {/* ════════════════════════════════════════════════════════════════════
-          1. HERO — full-viewport, centred, cinematic
+          1. HERO — split layout: content left, image right
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative overflow-hidden min-h-[80vh] flex flex-col justify-center"
+        className="relative overflow-hidden min-h-screen flex flex-col justify-center"
         style={{ background: "linear-gradient(160deg, #060d06 0%, #0b150b 55%, #0e1a0e 100%)" }}
       >
         <DotGrid />
 
-        {/* Orbs */}
-        <div className="absolute -top-48 -left-48 w-[620px] h-[620px] rounded-full pointer-events-none"
+        {/* Left-side orb */}
+        <div className="absolute -top-48 -left-48 w-[560px] h-[560px] rounded-full pointer-events-none"
           style={{ background: "radial-gradient(circle, rgba(22,163,74,0.11) 0%, transparent 60%)", filter: "blur(80px)" }} />
-        <div className="absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(22,163,74,0.07) 0%, transparent 60%)", filter: "blur(70px)" }} />
 
         {/* Animated scan line */}
         <motion.div
           className="absolute left-0 right-0 h-px pointer-events-none"
-          style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.20), transparent)", top: "45%" }}
-          animate={{ opacity: [0.2, 0.6, 0.2] }}
+          style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.16), transparent)", top: "48%" }}
+          animate={{ opacity: [0.2, 0.55, 0.2] }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-28 pb-20 md:pt-36 md:pb-28">
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 pt-28 pb-16 md:pt-36 md:pb-20">
 
-          {/* Back breadcrumb */}
+          {/* Breadcrumb */}
           <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.45 }}>
             <Link
               href="/services"
@@ -151,72 +161,159 @@ export default function ServiceDetailContent({ service }: { service: Service }) 
             </Link>
           </motion.div>
 
-          {/* Centred hero content */}
-          <div className="max-w-4xl">
+          {/* ── Two-column split ── */}
+          <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
 
-            {/* Icon + service-type pill row */}
-            <div className="flex items-center gap-5 mb-8">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.75, rotate: -8 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-                className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 border border-green-500/28"
-                style={{ background: "rgba(22,163,74,0.13)", boxShadow: "0 0 32px rgba(22,163,74,0.22)" }}
+            {/* ── LEFT: content ── */}
+            <div className="w-full lg:w-1/2">
+
+              {/* Icon + eyebrow */}
+              <div className="flex items-center gap-5 mb-7">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.75, rotate: -8 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 border border-green-500/28"
+                  style={{ background: "rgba(22,163,74,0.13)", boxShadow: "0 0 28px rgba(22,163,74,0.22)" }}
+                >
+                  <Icon className="h-7 w-7 text-green-400" strokeWidth={1.7} />
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.45, delay: 0.2 }}
+                >
+                  <Eyebrow label={service.id.replace(/-/g, " ")} />
+                </motion.div>
+              </div>
+
+              {/* Headline — word reveal */}
+              <h1
+                className="font-extrabold text-white mb-6"
+                style={{ fontSize: "clamp(2.2rem, 5vw, 4rem)", letterSpacing: "-0.03em", lineHeight: 1.07 }}
               >
-                <Icon className="h-8 w-8 text-green-400" strokeWidth={1.7} />
+                <RevealHeadline text={service.title} delay={0.15} />
+              </h1>
+
+              {/* Description */}
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="text-gray-400 mb-10"
+                style={{ fontSize: "clamp(0.95rem, 1.8vw, 1.1rem)", lineHeight: 1.9, wordSpacing: "0.03em" }}
+              >
+                {service.description}
+              </motion.p>
+
+              {/* CTA row */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-wrap gap-3"
+              >
+                <Link
+                  href="/contact"
+                  className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-900/50 hover:shadow-green-700/50 hover:scale-[1.02] transition-all duration-300"
+                  style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.03em" }}
+                >
+                  Start This Project
+                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform duration-300" />
+                </Link>
+                <a
+                  href="#deliver"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm text-white border border-white/18 bg-transparent hover:border-green-500/50 hover:bg-green-500/8 transition-all duration-300"
+                  style={{ letterSpacing: "0.03em" }}
+                >
+                  See What We Deliver
+                  <ChevronDown size={14} />
+                </a>
               </motion.div>
 
+              {/* Tagline */}
               <motion.div
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.45, delay: 0.2 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.0, duration: 0.5 }}
+                className="flex items-center gap-3 mt-10"
               >
-                <Eyebrow label={service.id.replace(/-/g, " ")} />
+                <span className="h-px w-8 bg-green-800" />
+                <p className="text-xs font-semibold italic text-green-800" style={{ letterSpacing: "0.06em" }}>
+                  The better way to do it.
+                </p>
               </motion.div>
             </div>
 
-            {/* Headline — word reveal */}
-            <h1
-              className="font-extrabold text-white mb-6"
-              style={{ fontSize: "clamp(2.4rem, 6vw, 4.8rem)", letterSpacing: "-0.03em", lineHeight: 1.06 }}
-            >
-              <RevealHeadline text={service.title} delay={0.15} />
-            </h1>
-
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="text-gray-400 max-w-2xl mb-10"
-              style={{ fontSize: "clamp(1rem, 2vw, 1.15rem)", lineHeight: 1.88, wordSpacing: "0.03em" }}
-            >
-              {service.description}
-            </motion.p>
-
-            {/* CTA row */}
+            {/* ── RIGHT: image ── */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-wrap gap-3"
+              className="w-full lg:w-1/2"
+              initial={{ opacity: 0, x: 60, scale: 0.96 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
             >
-              <Link
-                href="/contact"
-                className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-900/50 hover:shadow-green-700/50 hover:scale-[1.02] transition-all duration-300"
-                style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.03em" }}
-              >
-                Start This Project
-                <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform duration-300" />
-              </Link>
-              <a
-                href="#deliver"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm text-white border border-white/18 bg-transparent hover:border-green-500/50 hover:bg-green-500/8 transition-all duration-300"
-                style={{ letterSpacing: "0.03em" }}
-              >
-                See What We Deliver
-                <ChevronDown size={14} />
-              </a>
+              <div className="relative">
+                {/* Offset decorative frame — floats gently */}
+                <motion.div
+                  className="absolute inset-0 rounded-3xl border border-green-500/20"
+                  style={{ background: "linear-gradient(135deg, rgba(22,163,74,0.16) 0%, rgba(22,163,74,0.03) 100%)" }}
+                  animate={{ translateX: [16, 18, 16], translateY: [16, 14, 16] }}
+                  transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                />
+
+                {/* Image */}
+                <div className="relative rounded-3xl overflow-hidden z-10">
+                  <Image
+                    src={heroImage}
+                    alt={service.title}
+                    width={700}
+                    height={520}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="w-full object-cover"
+                    style={{ height: "clamp(320px, 45vw, 520px)" }}
+                    priority
+                  />
+
+                  {/* Green duotone overlay */}
+                  <div
+                    className="absolute inset-0"
+                    style={{ background: "linear-gradient(160deg, rgba(4,24,4,0.55) 0%, rgba(22,163,74,0.08) 55%, rgba(4,24,4,0.40) 100%)" }}
+                  />
+
+                  {/* Service title badge — bottom-left */}
+                  <motion.div
+                    className="absolute bottom-5 left-5 z-20 flex items-center gap-2.5 px-4 py-2.5 rounded-xl"
+                    style={{ background: "rgba(6,15,6,0.90)", backdropFilter: "blur(12px)", border: "1px solid rgba(74,222,128,0.22)" }}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.9, duration: 0.5 }}
+                  >
+                    <Icon size={13} className="text-green-400 flex-shrink-0" strokeWidth={1.8} />
+                    <span className="text-xs font-semibold text-white/80" style={{ letterSpacing: "0.05em" }}>
+                      {service.title}
+                    </span>
+                  </motion.div>
+                </div>
+
+                {/* Floating feature-count badge — bottom-right */}
+                <motion.div
+                  className="absolute -bottom-4 -right-4 z-20 px-5 py-3 rounded-2xl flex flex-col items-center"
+                  style={{
+                    background: "linear-gradient(135deg, #16a34a, #15803d)",
+                    boxShadow: "0 8px 28px rgba(22,163,74,0.40)",
+                  }}
+                  initial={{ opacity: 0, scale: 0.7, rotate: -6 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  transition={{ delay: 1.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <span className="text-2xl font-black text-white leading-none" style={{ letterSpacing: "-0.04em" }}>
+                    {service.features.length}+
+                  </span>
+                  <span className="text-[9px] font-bold text-white/75 uppercase mt-0.5" style={{ letterSpacing: "0.12em" }}>
+                    Features
+                  </span>
+                </motion.div>
+              </div>
             </motion.div>
           </div>
         </div>
@@ -226,7 +323,7 @@ export default function ServiceDetailContent({ service }: { service: Service }) 
           className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.6 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
         >
           <span className="text-[9px] text-white/30 uppercase" style={{ letterSpacing: "0.2em" }}>Explore</span>
           <motion.div
