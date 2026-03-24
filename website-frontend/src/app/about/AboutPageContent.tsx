@@ -70,7 +70,7 @@ const RevealHeadline = ({ children, className = "", delay = 0 }: {
             className="inline-block"
             initial={{ y: "110%", opacity: 0 }}
             animate={inView ? { y: 0, opacity: 1 } : {}}
-            transition={{ duration: 0.55, delay: delay + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.55, delay: delay + i * 0.07, ease: "easeOut" as const }}
           >
             {word}
           </motion.span>
@@ -153,7 +153,7 @@ export default function AboutPageContent() {
               <motion.p
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.65, delay: 0.7, ease: "easeOut" as const }}
                 className="text-gray-400 mb-10"
                 style={{ fontSize: "1.1rem", lineHeight: 1.88, wordSpacing: "0.03em" }}
               >
@@ -164,7 +164,7 @@ export default function AboutPageContent() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.9, ease: "easeOut" as const }}
                 className="flex flex-wrap gap-3 mb-10"
               >
                 {["Founded 2025", "Kampala, Uganda", "AI-Powered Stack", "Security-First"].map((tag, i) => (
@@ -180,7 +180,7 @@ export default function AboutPageContent() {
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 1.05, ease: "easeOut" as const }}
                 className="flex items-center gap-4"
               >
                 <span className="h-px w-10 bg-green-700" />
@@ -196,7 +196,7 @@ export default function AboutPageContent() {
               className="w-full lg:w-1/2"
               initial={{ opacity: 0, x: 60, scale: 0.96 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.25 }}
+              transition={{ duration: 0.9, ease: "easeOut" as const, delay: 0.25 }}
             >
               <div className="relative">
                 {/* Offset decorative frame */}
@@ -237,7 +237,7 @@ export default function AboutPageContent() {
                   style={{ background: "linear-gradient(135deg, #16a34a, #15803d)", boxShadow: "0 8px 28px rgba(22,163,74,0.4)" }}
                   initial={{ opacity: 0, scale: 0.7, rotate: -8 }}
                   animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  transition={{ delay: 1.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ delay: 1.2, duration: 0.5, ease: "easeOut" as const }}
                 >
                   <Zap size={13} className="text-white" />
                   <span className="text-xs font-bold text-white" style={{ letterSpacing: "0.08em" }}>AI-Powered</span>
@@ -249,7 +249,7 @@ export default function AboutPageContent() {
                   style={{ background: "rgba(10,20,10,0.92)", backdropFilter: "blur(12px)", border: "1px solid rgba(74,222,128,0.22)", boxShadow: "0 8px 32px rgba(0,0,0,0.5)" }}
                   initial={{ opacity: 0, scale: 0.7, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ delay: 1.3, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ delay: 1.3, duration: 0.5, ease: "easeOut" as const }}
                 >
                   <span className="text-3xl font-black text-green-400 leading-none" style={{ letterSpacing: "-0.04em" }}>100%</span>
                   <span className="text-[10px] font-semibold text-gray-400 uppercase mt-1" style={{ letterSpacing: "0.12em" }}>Satisfaction</span>
@@ -307,7 +307,7 @@ export default function AboutPageContent() {
                 <motion.div key={id} ref={ref}
                   initial={{ opacity: 0, x: side, y: 30 }}
                   animate={vis ? { opacity: 1, x: 0, y: 0 } : {}}
-                  transition={{ duration: 0.75, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.75, delay: idx * 0.1, ease: "easeOut" as const }}
                 >
                   <div className="group relative h-full rounded-3xl overflow-hidden border border-green-900/50 hover:border-green-600/50 transition-all duration-500"
                     style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)", boxShadow: "0 12px 48px rgba(0,0,0,0.5)" }}>
@@ -365,7 +365,7 @@ export default function AboutPageContent() {
               <motion.div key={label}
                 initial={{ opacity: 0, y: 32, scale: 0.94 }}
                 animate={statsVis ? { opacity: 1, y: 0, scale: 1 } : {}}
-                transition={{ duration: 0.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: i * 0.1, ease: "easeOut" as const }}
                 className="group flex flex-col items-center text-center py-8 px-4 rounded-2xl border border-white/6 hover:border-green-800/50 transition-all duration-400"
                 style={{ background: "rgba(255,255,255,0.025)", backdropFilter: "blur(8px)" }}
               >
@@ -423,7 +423,7 @@ export default function AboutPageContent() {
                 <motion.div key={value.title} ref={ref}
                   initial={{ opacity: 0, y: 48, x: xOffset }}
                   animate={vis ? { opacity: 1, y: 0, x: 0 } : {}}
-                  transition={{ duration: 0.65, delay: (index % 3) * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.65, delay: (index % 3) * 0.1, ease: "easeOut" as const }}
                 >
                   <div className="group relative flex flex-col h-full rounded-2xl overflow-hidden border border-green-900/50 hover:border-green-600/50 hover:shadow-[0_20px_60px_rgba(22,163,74,0.14)] transition-all duration-500"
                     style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)" }}>
@@ -466,7 +466,10 @@ export default function AboutPageContent() {
       <section
         ref={storyRef}
         className="relative overflow-hidden py-24 md:py-32"
-        style={{ background: "linear-gradient(180deg, #0e1a0e 0%, #0b150b 100%)" }}
+        style={{
+          background: "linear-gradient(180deg, #0e1a0e 0%, #0b150b 100%)",
+          position: "relative"
+        }}
       >
         <SectionBg>
           <div className="absolute -bottom-32 -left-32 w-[480px] h-[480px] rounded-full"
@@ -482,7 +485,7 @@ export default function AboutPageContent() {
                 initial={{ opacity: 0, x: -50 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.8, ease: "easeOut" as const }}
               >
                 <div className="relative">
                   <div className="absolute inset-0 rounded-3xl translate-x-4 translate-y-4 border border-green-500/20"

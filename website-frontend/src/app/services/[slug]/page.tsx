@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { services } from "@/data/content";
-import ServiceDetailContent from "./ServiceDetailContent";
+import ServiceDetailContent from "@/app/services/[slug]/ServiceDetailContent";
 
 interface Props {
   params: Promise<{ slug: string }>;
