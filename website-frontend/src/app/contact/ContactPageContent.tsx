@@ -1,23 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
 import {
-  Phone,
-  Mail,
-  MapPin,
-  Globe,
-  MessageCircle,
-  Clock,
-  Send,
-  ArrowRight,
-  CheckCircle2,
-  AlertCircle,
+  Phone, Mail, MapPin, Globe, MessageCircle,
+  Clock, Send, ArrowRight, CheckCircle2, AlertCircle,
+  type LucideIcon,
 } from "lucide-react";
 import { EmailService } from "@/services/emailService";
 import { ValidationService } from "@/utils/validation";
@@ -25,214 +16,180 @@ import { ContactFormData, FormState } from "@/types";
 import { companyInfo } from "@/data/content";
 import { fadeUp } from "@/lib/animations";
 
-const contactMethods = [
-  {
-    icon: Phone,
-    label: "Call Us",
-    value: "+256 773 252 651",
-    secondaryValue: "+256 709 105 749",
-    href: "tel:+256773252651",
-    description: "Speak directly with our team",
-  },
-  {
-    icon: MessageCircle,
-    label: "WhatsApp",
-    value: "+256 773 252 651",
-    href: "https://wa.me/256773252651",
-    external: true,
-    description: "Quick messaging support",
-  },
-  {
-    icon: Mail,
-    label: "Email Us",
-    value: "contact@zoofttechnologies.com",
-    href: "mailto:contact@zoofttechnologies.com",
-    description: "We reply within 24 hours",
-  },
-  {
-    icon: MapPin,
-    label: "Visit Us",
-    value: "Nakawa, Kampala, Uganda",
-    description: "Our office location",
-  },
-];
+// ─── Shared decorations ───────────────────────────────────────────────────────
+const DotGrid = () => (
+  <div className="absolute inset-0 pointer-events-none opacity-[0.042]"
+    style={{ backgroundImage: "radial-gradient(circle, #4ade80 1px, transparent 1px)", backgroundSize: "34px 34px" }} />
+);
+
+const Eyebrow = ({ label }: { label: string }) => (
+  <div className="inline-flex items-center gap-3 mb-7 px-5 py-2 rounded-full border border-green-500/25 bg-green-500/10">
+    <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+    <span className="text-xs font-semibold text-green-400 uppercase" style={{ letterSpacing: "0.24em" }}>{label}</span>
+  </div>
+);
+
+// Input styling — dark themed
+const inputClass = (hasError: boolean) =>
+  `h-12 rounded-xl text-white placeholder:text-gray-600 border text-sm transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-green-500 focus-visible:ring-offset-0 ${
+    hasError
+      ? "border-red-500/60 bg-red-500/5 focus-visible:ring-red-500"
+      : "border-green-900/50 focus-visible:border-green-600/60"
+  }`;
+
+const inputStyle = { background: "rgba(255,255,255,0.05)" };
+const labelClass = "block text-xs font-semibold text-gray-400 mb-2 uppercase";
+const labelStyle = { letterSpacing: "0.12em" };
 
 export default function ContactPageContent() {
   const [formData, setFormData] = useState<ContactFormData>({
-    fullName: "",
-    email: "",
-    phone: "",
-    company: "",
-    subject: "",
-    message: "",
-    inquiryType: "general",
+    fullName: "", email: "", phone: "", company: "",
+    subject: "", message: "", inquiryType: "general",
   });
 
   const [formState, setFormState] = useState<FormState>({
-    isSubmitting: false,
-    errors: [],
-    success: false,
+    isSubmitting: false, errors: [], success: false,
   });
 
-  const handleInputChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    setFormState((prev) => ({
-      ...prev,
-      errors: prev.errors.filter((error) => error.field !== name),
-      success: false,
-    }));
+    setFormState((prev) => ({ ...prev, errors: prev.errors.filter((err) => err.field !== name), success: false }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     const validationErrors = ValidationService.validateContactForm(formData);
-    if (validationErrors.length > 0) {
-      setFormState((prev) => ({ ...prev, errors: validationErrors }));
-      return;
-    }
-
+    if (validationErrors.length > 0) { setFormState((prev) => ({ ...prev, errors: validationErrors })); return; }
     setFormState((prev) => ({ ...prev, isSubmitting: true, errors: [] }));
-
     try {
       const result = await EmailService.sendContactForm(formData);
-
       if (result.success) {
         setFormState({ isSubmitting: false, errors: [], success: true });
-        setFormData({
-          fullName: "",
-          email: "",
-          phone: "",
-          company: "",
-          subject: "",
-          message: "",
-          inquiryType: "general",
-        });
+        setFormData({ fullName: "", email: "", phone: "", company: "", subject: "", message: "", inquiryType: "general" });
       } else {
-        setFormState((prev) => ({
-          ...prev,
-          isSubmitting: false,
-          errors: [
-            {
-              field: "general",
-              message: result.error || "Failed to send message",
-            },
-          ],
-        }));
+        setFormState((prev) => ({ ...prev, isSubmitting: false, errors: [{ field: "general", message: result.error || "Failed to send message" }] }));
       }
     } catch {
-      setFormState((prev) => ({
-        ...prev,
-        isSubmitting: false,
-        errors: [
-          {
-            field: "general",
-            message: "An unexpected error occurred. Please try again.",
-          },
-        ],
-      }));
+      setFormState((prev) => ({ ...prev, isSubmitting: false, errors: [{ field: "general", message: "An unexpected error occurred. Please try again." }] }));
     }
   };
 
-  const getFieldError = (fieldName: string) => {
-    return formState.errors.find((error) => error.field === fieldName)?.message;
-  };
-
-  const handleFallbackContact = () => {
-    const mailtoLink = EmailService.createMailtoLink(formData);
-    window.location.href = mailtoLink;
-  };
+  const getFieldError = (field: string) => formState.errors.find((e) => e.field === field)?.message;
+  const handleFallbackContact = () => { window.location.href = EmailService.createMailtoLink(formData); };
 
   return (
     <>
-      {/* Hero */}
-      <section className="pt-28 pb-16 md:pt-36 md:pb-24 bg-gradient-to-br from-zooft-primary via-zooft-dark to-zooft-accent text-white overflow-hidden">
-        <div className="container mx-auto text-center">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={0}
-          >
-            <span className="inline-block px-4 py-1.5 bg-white/15 text-white text-sm font-semibold rounded-full mb-4">
-              Let&apos;s Connect
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
-              Get In Touch
-            </h1>
+      {/* ════════════════════════════════════════════════════════════════════
+          1. HERO
+      ════════════════════════════════════════════════════════════════════ */}
+      <section
+        className="relative overflow-hidden pt-32 pb-20 md:pt-40 md:pb-28"
+        style={{ background: "linear-gradient(160deg, #060d06 0%, #0b150b 55%, #0e1a0e 100%)" }}
+      >
+        <DotGrid />
+        <div className="absolute -top-48 -left-48 w-[620px] h-[620px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(22,163,74,0.11) 0%, transparent 60%)", filter: "blur(80px)" }} />
+        <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(circle, rgba(22,163,74,0.07) 0%, transparent 60%)", filter: "blur(70px)" }} />
+        <motion.div className="absolute left-0 right-0 h-px pointer-events-none"
+          style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.18), transparent)", top: "46%" }}
+          animate={{ opacity: [0.2, 0.6, 0.2] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }} />
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 text-center">
+          <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={0}>
+            <Eyebrow label="Let's Connect" />
           </motion.div>
-          <motion.p
-            className="text-lg md:text-xl text-white/85 max-w-2xl mx-auto leading-relaxed"
-            variants={fadeUp}
-            initial="hidden"
-            animate="visible"
-            custom={1}
+
+          <motion.h1
+            variants={fadeUp} initial="hidden" animate="visible" custom={1}
+            className="font-extrabold text-white mb-6"
+            style={{ fontSize: "clamp(2.4rem, 5.5vw, 4.4rem)", letterSpacing: "-0.03em", lineHeight: 1.06 }}
           >
-            Ready to transform your business with secure, AI-powered software?
-            We&apos;d love to hear about your project.
+            Get In{" "}
+            <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+              Touch
+            </span>
+          </motion.h1>
+
+          <motion.p
+            variants={fadeUp} initial="hidden" animate="visible" custom={2}
+            className="text-gray-400 max-w-2xl mx-auto mb-10"
+            style={{ fontSize: "1.1rem", lineHeight: 1.88, wordSpacing: "0.03em" }}
+          >
+            Tell us about your project and we will get back to you within 24 hours.
+            No pitch deck needed — just a conversation.
           </motion.p>
+
+          {/* Quick contact chips */}
+          <motion.div
+            variants={fadeUp} initial="hidden" animate="visible" custom={3}
+            className="flex flex-wrap justify-center gap-3"
+          >
+            {[
+              { icon: MessageCircle, label: "WhatsApp", href: "https://wa.me/256773252651", ext: true },
+              { icon: Mail,          label: "contact@zoofttechnologies.com", href: "mailto:contact@zoofttechnologies.com" },
+              { icon: Phone,         label: "+256 773 252 651", href: "tel:+256773252651" },
+            ].map(({ icon: Icon, label, href, ext }) => (
+              <a key={label} href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-white/75 border border-white/12 hover:border-green-500/50 hover:text-green-400 transition-all duration-200"
+                style={{ background: "rgba(255,255,255,0.05)", backdropFilter: "blur(6px)", letterSpacing: "0.04em" }}>
+                <Icon size={12} className="text-green-500" />
+                {label}
+              </a>
+            ))}
+          </motion.div>
         </div>
+
+        {/* Scroll cue */}
+        <motion.div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 0.6 }}>
+          <span className="text-[9px] text-white/30 uppercase" style={{ letterSpacing: "0.2em" }}>Scroll</span>
+          <motion.div className="w-px h-7 bg-gradient-to-b from-green-600/60 to-transparent"
+            animate={{ scaleY: [0, 1, 0], originY: 0 }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} />
+        </motion.div>
       </section>
 
-      {/* Contact Methods Cards */}
-      <section className="py-16 md:py-20 overflow-hidden">
-        <div className="container mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {contactMethods.map((method, index) => {
-              const Icon = method.icon;
-              const inner = (
-                <Card className="group h-full bg-white border border-gray-100 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.12)] hover:border-zooft-primary/30 transition-all duration-300 ease-out overflow-hidden">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-zooft-primary to-zooft-secondary flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300">
-                      <Icon className="h-7 w-7 text-white" />
-                    </div>
-                    <h3 className="font-bold text-gray-900 mb-1">
-                      {method.label}
-                    </h3>
-                    <p className="text-xs text-gray-400 mb-3">
-                      {method.description}
-                    </p>
-                    <p className="text-sm font-medium text-zooft-primary">
-                      {method.value}
-                    </p>
-                    {method.secondaryValue && (
-                      <p className="text-sm font-medium text-zooft-primary">
-                        {method.secondaryValue}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              );
+      {/* ════════════════════════════════════════════════════════════════════
+          2. CONTACT METHOD CARDS
+      ════════════════════════════════════════════════════════════════════ */}
+      <section
+        className="relative overflow-hidden py-16 md:py-20"
+        style={{ background: "linear-gradient(180deg, #0e1a0e 0%, #0b150b 100%)" }}
+      >
+        <DotGrid />
+        <div className="absolute top-0 left-0 right-0 h-px"
+          style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.15), transparent)" }} />
 
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { icon: Phone,         label: "Call Us",    value: "+256 773 252 651", sub: "+256 709 105 749",              href: "tel:+256773252651",              description: "Speak directly with our team" },
+              { icon: MessageCircle, label: "WhatsApp",   value: "+256 773 252 651",                                       href: "https://wa.me/256773252651",      description: "Quick messaging support",     ext: true },
+              { icon: Mail,          label: "Email Us",   value: "contact@zoofttechnologies.com",                          href: "mailto:contact@zoofttechnologies.com", description: "We reply within 24 hours" },
+              { icon: MapPin,        label: "Visit Us",   value: "Nakawa, Kampala, Uganda",                                                                         description: "Our office location" },
+            ].map(({ icon: Icon, label, value, sub, href, description, ext }, index) => {
+              const card = (
+                <div className="group relative flex flex-col items-center text-center p-7 rounded-2xl overflow-hidden border border-green-900/50 hover:border-green-700/50 hover:shadow-[0_16px_40px_rgba(22,163,74,0.12)] transition-all duration-400 h-full"
+                  style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)" }}>
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-green-500/50 to-transparent scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500" />
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 border border-green-500/22 group-hover:border-green-500/40 group-hover:scale-110 transition-all duration-400"
+                    style={{ background: "rgba(22,163,74,0.12)" }}>
+                    <Icon className="h-5 w-5 text-green-400" strokeWidth={1.8} />
+                  </div>
+                  <h3 className="font-bold text-white mb-1 group-hover:text-green-100 transition-colors duration-300 text-sm" style={{ letterSpacing: "-0.01em" }}>{label}</h3>
+                  <p className="text-gray-600 text-xs mb-3">{description}</p>
+                  <p className="text-green-400 text-sm font-semibold" style={{ letterSpacing: "0.01em" }}>{value}</p>
+                  {sub && <p className="text-green-400 text-sm font-semibold mt-0.5">{sub}</p>}
+                  <div className="absolute bottom-0 left-6 right-6 h-px"
+                    style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.12), transparent)" }} />
+                </div>
+              );
               return (
-                <motion.div
-                  key={method.label}
-                  variants={fadeUp}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.2 }}
-                  custom={index}
-                  whileHover={{ y: -4 }}
-                >
-                  {method.href ? (
-                    <a
-                      href={method.href}
-                      {...(method.external
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
-                      className="block h-full"
-                      aria-label={`${method.label}: ${method.value}`}
-                    >
-                      {inner}
-                    </a>
-                  ) : (
-                    inner
-                  )}
+                <motion.div key={label} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} custom={index}>
+                  {href ? (
+                    <a href={href} {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="block h-full" aria-label={`${label}: ${value}`}>{card}</a>
+                  ) : card}
                 </motion.div>
               );
             })}
@@ -240,554 +197,375 @@ export default function ContactPageContent() {
         </div>
       </section>
 
-      {/* Form + Sidebar */}
+      {/* ════════════════════════════════════════════════════════════════════
+          3. FORM + SIDEBAR
+      ════════════════════════════════════════════════════════════════════ */}
       <section
         aria-labelledby="contact-form-heading"
-        className="pb-20 md:pb-28 overflow-hidden"
+        className="relative overflow-hidden py-20 md:py-28"
+        style={{ background: "linear-gradient(180deg, #060d06 0%, #0a140a 100%)" }}
       >
-        <div className="container mx-auto">
+        <DotGrid />
+        <div className="absolute top-1/2 right-0 w-[440px] h-[440px] rounded-full pointer-events-none -translate-y-1/2"
+          style={{ background: "radial-gradient(circle, rgba(22,163,74,0.07) 0%, transparent 65%)", filter: "blur(60px)" }} />
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-14">
-            {/* Contact Form — 3 cols */}
-            <motion.div
-              className="lg:col-span-3"
-              variants={fadeUp}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.1 }}
-              custom={0}
-            >
-              <div className="bg-white p-8 md:p-10 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-gray-100">
-                <h2
-                  id="contact-form-heading"
-                  className="text-2xl md:text-3xl font-bold mb-2 text-gray-900"
-                >
-                  Send Us a <span className="gradient-text">Message</span>
-                </h2>
-                <p className="text-gray-500 mb-8">
-                  Fill in the form and our team will get back to you within 24
-                  hours.
-                </p>
 
-                {/* Success message */}
-                {formState.success && (
-                  <motion.div
-                    className="bg-green-50 border border-green-200 text-green-700 px-5 py-4 rounded-xl mb-6 flex items-start gap-3"
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                  >
-                    <CheckCircle2
-                      size={20}
-                      className="shrink-0 mt-0.5 text-green-500"
-                    />
-                    <div>
-                      <p className="font-semibold">
-                        Message sent successfully!
-                      </p>
-                      <p className="text-sm text-green-600">
-                        Thank you for reaching out. We&apos;ll get back to you
-                        soon.
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
+            {/* ── Form ── */}
+            <motion.div className="lg:col-span-3" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} custom={0}>
+              <div className="relative rounded-3xl overflow-hidden border border-green-900/50"
+                style={{ background: "linear-gradient(145deg, rgba(13,21,13,0.99) 0%, rgba(7,12,7,1) 100%)", boxShadow: "0 12px 60px rgba(0,0,0,0.50)" }}>
+                <div className="h-0.5 w-full" style={{ background: "linear-gradient(to right, transparent, #16a34a, #4ade80, transparent)" }} />
+                <div className="p-8 md:p-10">
+                  <h2 id="contact-form-heading" className="font-extrabold text-white mb-2"
+                    style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)", letterSpacing: "-0.025em" }}>
+                    Send Us a{" "}
+                    <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>Message</span>
+                  </h2>
+                  <p className="text-gray-500 text-sm mb-8">Fill in the form and our team will get back to you within 24 hours.</p>
 
-                {/* General error */}
-                {formState.errors.find((e) => e.field === "general") && (
-                  <motion.div
-                    className="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl mb-6 flex items-start gap-3"
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                  >
-                    <AlertCircle
-                      size={20}
-                      className="shrink-0 mt-0.5 text-red-500"
-                    />
-                    <div>
-                      <p className="font-semibold">
-                        {getFieldError("general")}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={handleFallbackContact}
-                        className="text-sm underline hover:no-underline mt-1"
+                  {/* Success */}
+                  <AnimatePresence>
+                    {formState.success && (
+                      <motion.div
+                        className="rounded-2xl px-5 py-4 mb-6 flex items-start gap-3 border border-green-700/50"
+                        style={{ background: "rgba(22,163,74,0.10)" }}
+                        initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
                       >
-                        Try email instead
-                      </button>
-                    </div>
-                  </motion.div>
-                )}
+                        <CheckCircle2 size={18} className="text-green-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-semibold text-green-400 text-sm">Message sent successfully!</p>
+                          <p className="text-green-600 text-xs mt-0.5">Thank you for reaching out. We&apos;ll get back to you soon.</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="fullName"
-                        className="block text-sm font-medium text-gray-700 mb-2"
+                  {/* General error */}
+                  <AnimatePresence>
+                    {formState.errors.find((e) => e.field === "general") && (
+                      <motion.div
+                        className="rounded-2xl px-5 py-4 mb-6 flex items-start gap-3 border border-red-500/40"
+                        style={{ background: "rgba(239,68,68,0.08)" }}
+                        initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
                       >
-                        Full Name <span className="text-red-400">*</span>
-                      </label>
-                      <Input
-                        id="fullName"
-                        name="fullName"
-                        value={formData.fullName}
-                        onChange={handleInputChange}
-                        className={`h-12 rounded-xl ${getFieldError("fullName") ? "border-red-400 focus-visible:ring-red-400" : "focus-visible:ring-zooft-primary"}`}
-                        placeholder="Your full name"
-                      />
-                      {getFieldError("fullName") && (
-                        <p className="text-red-500 text-xs mt-1.5">
-                          {getFieldError("fullName")}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="email"
-                        className="block text-sm font-medium text-gray-700 mb-2"
-                      >
-                        Email Address <span className="text-red-400">*</span>
-                      </label>
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        className={`h-12 rounded-xl ${getFieldError("email") ? "border-red-400 focus-visible:ring-red-400" : "focus-visible:ring-zooft-primary"}`}
-                        placeholder="you@example.com"
-                      />
-                      {getFieldError("email") && (
-                        <p className="text-red-500 text-xs mt-1.5">
-                          {getFieldError("email")}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                        <AlertCircle size={18} className="text-red-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-semibold text-red-400 text-sm">{getFieldError("general")}</p>
+                          <button type="button" onClick={handleFallbackContact}
+                            className="text-xs text-red-500 underline hover:no-underline mt-1">
+                            Try email instead
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="phone"
-                        className="block text-sm font-medium text-gray-700 mb-2"
-                      >
-                        Phone Number <span className="text-red-400">*</span>
-                      </label>
-                      <Input
-                        id="phone"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        className={`h-12 rounded-xl ${getFieldError("phone") ? "border-red-400 focus-visible:ring-red-400" : "focus-visible:ring-zooft-primary"}`}
-                        placeholder="+256 XXX XXX XXX"
-                      />
-                      {getFieldError("phone") && (
-                        <p className="text-red-500 text-xs mt-1.5">
-                          {getFieldError("phone")}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="company"
-                        className="block text-sm font-medium text-gray-700 mb-2"
-                      >
-                        Company{" "}
-                        <span className="text-gray-400 font-normal">
-                          (Optional)
-                        </span>
-                      </label>
-                      <Input
-                        id="company"
-                        name="company"
-                        value={formData.company}
-                        onChange={handleInputChange}
-                        className="h-12 rounded-xl focus-visible:ring-zooft-primary"
-                        placeholder="Your company name"
-                      />
-                    </div>
-                  </div>
+                  <form onSubmit={handleSubmit} className="space-y-5">
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                      <label
-                        htmlFor="inquiryType"
-                        className="block text-sm font-medium text-gray-700 mb-2"
-                      >
-                        Inquiry Type
-                      </label>
-                      <select
-                        id="inquiryType"
-                        name="inquiryType"
-                        value={formData.inquiryType}
-                        onChange={handleInputChange}
-                        className="w-full h-12 px-3 border border-gray-200 rounded-xl bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zooft-primary focus:border-transparent transition-colors"
-                      >
-                        <option value="general">General Inquiry</option>
-                        <option value="sales">Project / Sales</option>
-                        <option value="support">Technical Support</option>
-                        <option value="partnership">Partnership</option>
-                      </select>
+                    {/* Row 1: Name + Email */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div>
+                        <label htmlFor="fullName" className={labelClass} style={labelStyle}>
+                          Full Name <span className="text-red-400 normal-case">*</span>
+                        </label>
+                        <Input id="fullName" name="fullName" value={formData.fullName} onChange={handleInputChange}
+                          className={inputClass(!!getFieldError("fullName"))} style={inputStyle} placeholder="Your full name" />
+                        {getFieldError("fullName") && <p className="text-red-400 text-xs mt-1.5">{getFieldError("fullName")}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="email" className={labelClass} style={labelStyle}>
+                          Email Address <span className="text-red-400 normal-case">*</span>
+                        </label>
+                        <Input id="email" name="email" type="email" value={formData.email} onChange={handleInputChange}
+                          className={inputClass(!!getFieldError("email"))} style={inputStyle} placeholder="you@example.com" />
+                        {getFieldError("email") && <p className="text-red-400 text-xs mt-1.5">{getFieldError("email")}</p>}
+                      </div>
                     </div>
-                    <div>
-                      <label
-                        htmlFor="subject"
-                        className="block text-sm font-medium text-gray-700 mb-2"
-                      >
-                        Subject <span className="text-red-400">*</span>
-                      </label>
-                      <Input
-                        id="subject"
-                        name="subject"
-                        value={formData.subject}
-                        onChange={handleInputChange}
-                        className={`h-12 rounded-xl ${getFieldError("subject") ? "border-red-400 focus-visible:ring-red-400" : "focus-visible:ring-zooft-primary"}`}
-                        placeholder="How can we help?"
-                      />
-                      {getFieldError("subject") && (
-                        <p className="text-red-500 text-xs mt-1.5">
-                          {getFieldError("subject")}
-                        </p>
-                      )}
-                    </div>
-                  </div>
 
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                    {/* Row 2: Phone + Company */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div>
+                        <label htmlFor="phone" className={labelClass} style={labelStyle}>
+                          Phone Number <span className="text-red-400 normal-case">*</span>
+                        </label>
+                        <Input id="phone" name="phone" value={formData.phone} onChange={handleInputChange}
+                          className={inputClass(!!getFieldError("phone"))} style={inputStyle} placeholder="+256 XXX XXX XXX" />
+                        {getFieldError("phone") && <p className="text-red-400 text-xs mt-1.5">{getFieldError("phone")}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="company" className={labelClass} style={labelStyle}>
+                          Company <span className="text-gray-600 font-normal normal-case">(Optional)</span>
+                        </label>
+                        <Input id="company" name="company" value={formData.company} onChange={handleInputChange}
+                          className={inputClass(false)} style={inputStyle} placeholder="Your company name" />
+                      </div>
+                    </div>
+
+                    {/* Row 3: Inquiry type + Subject */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div>
+                        <label htmlFor="inquiryType" className={labelClass} style={labelStyle}>Inquiry Type</label>
+                        <select id="inquiryType" name="inquiryType" value={formData.inquiryType} onChange={handleInputChange}
+                          className="w-full h-12 px-3 rounded-xl text-sm text-white border border-green-900/50 focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-transparent transition-colors duration-200"
+                          style={{ background: "rgba(255,255,255,0.05)" }}>
+                          <option value="general"  style={{ background: "#0b150b" }}>General Inquiry</option>
+                          <option value="sales"    style={{ background: "#0b150b" }}>Project / Sales</option>
+                          <option value="support"  style={{ background: "#0b150b" }}>Technical Support</option>
+                          <option value="partnership" style={{ background: "#0b150b" }}>Partnership</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="subject" className={labelClass} style={labelStyle}>
+                          Subject <span className="text-red-400 normal-case">*</span>
+                        </label>
+                        <Input id="subject" name="subject" value={formData.subject} onChange={handleInputChange}
+                          className={inputClass(!!getFieldError("subject"))} style={inputStyle} placeholder="How can we help?" />
+                        {getFieldError("subject") && <p className="text-red-400 text-xs mt-1.5">{getFieldError("subject")}</p>}
+                      </div>
+                    </div>
+
+                    {/* Message */}
+                    <div>
+                      <label htmlFor="message" className={labelClass} style={labelStyle}>
+                        Message <span className="text-red-400 normal-case">*</span>
+                      </label>
+                      <Textarea id="message" name="message" value={formData.message} onChange={handleInputChange}
+                        className={`min-h-[140px] rounded-xl text-white placeholder:text-gray-600 border text-sm transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-green-500 focus-visible:ring-offset-0 resize-none ${getFieldError("message") ? "border-red-500/60 bg-red-500/5" : "border-green-900/50 focus-visible:border-green-600/60"}`}
+                        style={{ background: "rgba(255,255,255,0.05)" }}
+                        placeholder="Tell us about your project, timeline, and any specific requirements..." />
+                      {getFieldError("message") && <p className="text-red-400 text-xs mt-1.5">{getFieldError("message")}</p>}
+                    </div>
+
+                    {/* Submit */}
+                    <button
+                      type="submit"
+                      disabled={formState.isSubmitting}
+                      className="group w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-900/50 hover:shadow-green-700/50 hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                      style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.04em" }}
                     >
-                      Message <span className="text-red-400">*</span>
-                    </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      className={`min-h-[140px] rounded-xl ${getFieldError("message") ? "border-red-400 focus-visible:ring-red-400" : "focus-visible:ring-zooft-primary"}`}
-                      placeholder="Tell us about your project, timeline, and any specific requirements..."
-                    />
-                    {getFieldError("message") && (
-                      <p className="text-red-500 text-xs mt-1.5">
-                        {getFieldError("message")}
-                      </p>
-                    )}
-                  </div>
-
-                  <Button
-                    type="submit"
-                    disabled={formState.isSubmitting}
-                    className="w-full bg-zooft-primary hover:bg-zooft-dark text-white h-12 text-base font-semibold rounded-xl disabled:opacity-50"
-                  >
-                    {formState.isSubmitting ? (
-                      <span className="flex items-center justify-center gap-2">
-                        <svg
-                          className="animate-spin h-5 w-5"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          />
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                          />
-                        </svg>
-                        Sending...
-                      </span>
-                    ) : (
-                      <span className="flex items-center justify-center gap-2">
-                        <Send size={18} />
-                        Send Message
-                      </span>
-                    )}
-                  </Button>
-                </form>
+                      {formState.isSubmitting ? (
+                        <>
+                          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                          </svg>
+                          Sending...
+                        </>
+                      ) : (
+                        <>
+                          <Send size={15} className="group-hover:translate-x-0.5 transition-transform duration-300" />
+                          Send Message
+                        </>
+                      )}
+                    </button>
+                  </form>
+                </div>
               </div>
             </motion.div>
 
-            {/* Sidebar — 2 cols */}
-            <div className="lg:col-span-2 flex flex-col gap-6">
-              {/* Contact Info */}
-              <motion.div
-                className="bg-white p-8 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-gray-100"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                custom={1}
-              >
-                <h3 className="text-xl font-bold mb-6 text-gray-900">
-                  Contact Information
-                </h3>
-                <div className="space-y-5">
-                  {[
-                    {
-                      icon: Phone,
-                      label: "Phone",
-                      value: "+256 773 252 651",
-                      sub: "+256 709 105 749",
-                      href: "tel:+256773252651",
-                    },
-                    {
-                      icon: MessageCircle,
-                      label: "WhatsApp",
-                      value: "+256 773 252 651",
-                      href: "https://wa.me/256773252651",
-                      ext: true,
-                    },
-                    {
-                      icon: Mail,
-                      label: "Email",
-                      value: companyInfo.contact.email,
-                      href: `mailto:${companyInfo.contact.email}`,
-                    },
-                    {
-                      icon: Globe,
-                      label: "Website",
-                      value: companyInfo.contact.website,
-                      href: `https://${companyInfo.contact.website}`,
-                      ext: true,
-                    },
-                    {
-                      icon: MapPin,
-                      label: "Location",
-                      value: companyInfo.contact.address,
-                    },
-                  ].map((item) => {
-                    const Icon = item.icon;
-                    const content = (
-                      <div className="flex items-start gap-4 group">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-zooft-primary to-zooft-secondary flex items-center justify-center shrink-0">
-                          <Icon className="text-white" size={18} />
-                        </div>
-                        <div>
-                          <p className="text-xs text-gray-400 mb-0.5">
-                            {item.label}
-                          </p>
-                          <p className="text-sm font-medium text-gray-900 group-hover:text-zooft-primary transition-colors">
-                            {item.value}
-                          </p>
-                          {item.sub && (
-                            <p className="text-sm font-medium text-gray-900">
-                              {item.sub}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    );
+            {/* ── Sidebar ── */}
+            <div className="lg:col-span-2 flex flex-col gap-5">
 
-                    if (item.href) {
-                      return (
-                        <a
-                          key={item.label}
-                          href={item.href}
-                          {...(item.ext
-                            ? { target: "_blank", rel: "noopener noreferrer" }
-                            : {})}
-                          className="block"
-                          aria-label={`${item.label}: ${item.value}`}
-                        >
-                          {content}
-                        </a>
+              {/* Contact info card */}
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} custom={1}
+                className="relative rounded-2xl overflow-hidden border border-green-900/50"
+                style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)" }}>
+                <div className="h-0.5 w-full" style={{ background: "linear-gradient(to right, transparent, #16a34a, #4ade80, transparent)" }} />
+                <div className="p-7">
+                  <h3 className="font-bold text-white mb-6" style={{ fontSize: "1.05rem", letterSpacing: "-0.01em" }}>Contact Information</h3>
+                  <div className="flex flex-col gap-4">
+                    {[
+                      { icon: Phone,         label: "Phone",    value: "+256 773 252 651", sub: "+256 709 105 749",       href: "tel:+256773252651" },
+                      { icon: MessageCircle, label: "WhatsApp", value: "+256 773 252 651",                                href: "https://wa.me/256773252651", ext: true },
+                      { icon: Mail,          label: "Email",    value: companyInfo.contact.email,                         href: `mailto:${companyInfo.contact.email}` },
+                      { icon: Globe,         label: "Website",  value: companyInfo.contact.website,                      href: `https://${companyInfo.contact.website}`, ext: true },
+                      { icon: MapPin,        label: "Location", value: companyInfo.contact.address },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      const content = (
+                        <div className="group flex items-start gap-3.5 py-3.5 border-b border-white/5 last:border-0">
+                          <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border border-green-500/22 group-hover:border-green-500/40 group-hover:bg-green-500/15 transition-all duration-300"
+                            style={{ background: "rgba(22,163,74,0.10)" }}>
+                            <Icon size={14} className="text-green-400" strokeWidth={1.8} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold uppercase text-gray-600 mb-0.5" style={{ letterSpacing: "0.16em" }}>{item.label}</p>
+                            <p className="text-sm font-medium text-gray-300 group-hover:text-green-400 transition-colors duration-200 truncate">{item.value}</p>
+                            {(item as any).sub && <p className="text-sm font-medium text-gray-300 mt-0.5">{(item as any).sub}</p>}
+                          </div>
+                        </div>
                       );
-                    }
-                    return <div key={item.label}>{content}</div>;
-                  })}
-                </div>
-              </motion.div>
-
-              {/* Business Hours */}
-              <motion.div
-                className="bg-gradient-to-br from-zooft-primary via-zooft-dark to-zooft-accent p-8 rounded-2xl text-white"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                custom={2}
-              >
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
-                    <Clock className="text-white" size={18} />
-                  </div>
-                  <h3 className="text-xl font-bold">Business Hours</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center py-2.5 border-b border-white/15">
-                    <span className="text-white/75 text-sm">
-                      Monday &ndash; Friday
-                    </span>
-                    <span className="font-semibold text-sm">
-                      8:00 AM &ndash; 6:00 PM
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-2.5 border-b border-white/15">
-                    <span className="text-white/75 text-sm">Saturday</span>
-                    <span className="font-semibold text-sm">
-                      9:00 AM &ndash; 4:00 PM
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center py-2.5">
-                    <span className="text-white/75 text-sm">Sunday</span>
-                    <span className="font-semibold text-sm text-white/50">
-                      Closed
-                    </span>
+                      return item.href ? (
+                        <a key={item.label} href={item.href} {...((item as any).ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{content}</a>
+                      ) : <div key={item.label}>{content}</div>;
+                    })}
                   </div>
                 </div>
               </motion.div>
 
-              {/* Quick WhatsApp CTA */}
-              <motion.div
-                className="bg-gray-50 p-8 rounded-2xl border border-gray-100"
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
-                custom={3}
-              >
-                <h3 className="text-xl font-bold text-gray-900 mb-2">
-                  Prefer a quick chat?
-                </h3>
-                <p className="text-gray-500 text-sm mb-5 leading-relaxed">
-                  Start a WhatsApp conversation and get a response in minutes
-                  during business hours.
-                </p>
-                <Button
-                  className="w-full bg-[#25D366] hover:bg-[#1da851] text-white h-12 rounded-xl font-semibold"
-                  asChild
-                >
+              {/* Business hours card */}
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} custom={2}
+                className="relative rounded-2xl overflow-hidden border border-green-900/50"
+                style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)" }}>
+                <div className="h-0.5 w-full" style={{ background: "linear-gradient(to right, transparent, #4ade80, #16a34a, transparent)" }} />
+                <div className="p-7">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center border border-green-500/22"
+                      style={{ background: "rgba(22,163,74,0.12)" }}>
+                      <Clock size={14} className="text-green-400" strokeWidth={1.8} />
+                    </div>
+                    <h3 className="font-bold text-white" style={{ fontSize: "1.05rem", letterSpacing: "-0.01em" }}>Business Hours</h3>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {[
+                      { day: "Monday – Friday", hours: "8:00 AM – 6:00 PM", open: true },
+                      { day: "Saturday",        hours: "9:00 AM – 4:00 PM", open: true },
+                      { day: "Sunday",          hours: "Closed",            open: false },
+                    ].map(({ day, hours, open }) => (
+                      <div key={day} className="flex justify-between items-center py-3 border-b border-white/5 last:border-0">
+                        <span className="text-gray-400 text-sm">{day}</span>
+                        <span className={`text-sm font-semibold ${open ? "text-green-400" : "text-gray-600"}`}>{hours}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* WhatsApp CTA card */}
+              <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} custom={3}
+                className="relative rounded-2xl overflow-hidden border border-green-900/50"
+                style={{ background: "linear-gradient(145deg, rgba(14,22,14,0.98) 0%, rgba(8,14,8,1) 100%)" }}>
+                <div className="p-7">
+                  <h3 className="font-bold text-white mb-2" style={{ fontSize: "1rem", letterSpacing: "-0.01em" }}>Prefer a quick chat?</h3>
+                  <p className="text-gray-500 text-sm mb-5" style={{ lineHeight: 1.75 }}>
+                    Start a WhatsApp conversation and get a response in minutes during business hours.
+                  </p>
                   <a
                     href="https://wa.me/256773252651"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2"
+                    target="_blank" rel="noopener noreferrer"
+                    className="group flex items-center justify-center gap-2.5 w-full py-3.5 rounded-xl font-bold text-sm text-white transition-all duration-300 hover:scale-[1.01]"
+                    style={{ background: "linear-gradient(135deg, #16a34a 0%, #128a34 100%)", letterSpacing: "0.03em", boxShadow: "0 4px 16px rgba(22,163,74,0.25)" }}
                   >
-                    <MessageCircle size={18} />
+                    <MessageCircle size={15} className="group-hover:scale-110 transition-transform duration-300" />
                     Chat on WhatsApp
                   </a>
-                </Button>
+                </div>
               </motion.div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Map / Location Section */}
-      <section className="pb-20 md:pb-28 overflow-hidden">
-        <div className="container mx-auto">
-          <motion.div
-            className="text-center mb-12"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
-          >
-            <span className="inline-block px-4 py-1.5 bg-zooft-primary/10 text-zooft-primary text-sm font-semibold rounded-full mb-4">
-              Our Location
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Find Us in <span className="gradient-text">Kampala</span>
+      {/* ════════════════════════════════════════════════════════════════════
+          4. MAP / LOCATION
+      ════════════════════════════════════════════════════════════════════ */}
+      <section
+        className="relative overflow-hidden py-20 md:py-28"
+        style={{ background: "linear-gradient(180deg, #0b150b 0%, #0e1a0e 100%)" }}
+      >
+        <DotGrid />
+        <div className="absolute top-0 left-0 right-0 h-px"
+          style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.15), transparent)" }} />
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6">
+          <motion.div className="text-center mb-12" variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} custom={0}>
+            <Eyebrow label="Our Location" />
+            <h2 className="font-extrabold text-white mb-4"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3.4rem)", letterSpacing: "-0.03em", lineHeight: 1.08 }}>
+              Find Us in{" "}
+              <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>Kampala</span>
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-              Visit our office in Nakawa, Kampala, Uganda — or reach out online
-              from anywhere in the world.
+            <p className="text-gray-400 max-w-2xl mx-auto" style={{ lineHeight: 1.85 }}>
+              Visit our office in Nakawa, Kampala — or reach out online from anywhere in the world.
             </p>
           </motion.div>
 
           <motion.div
-            className="rounded-2xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-gray-100"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            custom={1}
+            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} custom={1}
+            className="rounded-3xl overflow-hidden border border-green-900/50"
+            style={{ boxShadow: "0 16px 60px rgba(0,0,0,0.55)" }}
           >
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15959.151093095697!2d32.61680544999999!3d0.3221164!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x177dbb0f5fdb0e1f%3A0x7de10f76e5f3e7d3!2sNakawa%2C%20Kampala!5e0!3m2!1sen!2sug!4v1700000000000!5m2!1sen!2sug"
-              width="100%"
-              height="400"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
+              width="100%" height="400"
+              style={{ border: 0, filter: "invert(90%) hue-rotate(155deg) saturate(0.6) brightness(0.85)" }}
+              allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade"
               title="Zooft Technologies Office Location — Nakawa, Kampala, Uganda"
-              className="w-full"
+              className="w-full block"
             />
           </motion.div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 md:py-28 bg-gradient-to-br from-zooft-primary via-zooft-dark to-zooft-accent text-white overflow-hidden">
-        <div className="container mx-auto text-center">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={0}
-          >
-            <span className="inline-block px-4 py-1.5 bg-white/15 text-white text-sm font-semibold rounded-full mb-4">
-              Let&apos;s Work Together
-            </span>
+      {/* ════════════════════════════════════════════════════════════════════
+          5. CTA
+      ════════════════════════════════════════════════════════════════════ */}
+      <section
+        className="relative overflow-hidden py-28 md:py-36"
+        style={{ background: "linear-gradient(160deg, #060d06 0%, #0a140a 50%, #071007 100%)" }}
+      >
+        <DotGrid />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full pointer-events-none"
+          style={{ background: "radial-gradient(ellipse, rgba(22,163,74,0.11) 0%, transparent 60%)", filter: "blur(80px)" }} />
+        <div className="absolute top-0 left-0 right-0 h-px"
+          style={{ background: "linear-gradient(to right, transparent, rgba(74,222,128,0.22), transparent)" }} />
+        {[300, 460, 620].map((size, i) => (
+          <motion.div key={i}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-green-500/10 pointer-events-none hidden md:block"
+            style={{ width: size, height: size }}
+            animate={{ scale: [1, 1.04, 1], opacity: [0.4, 0.8, 0.4] }}
+            transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.9 }}
+          />
+        ))}
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 text-center">
+          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} custom={0}>
+            <Eyebrow label="Let's Work Together" />
           </motion.div>
 
           <motion.h2
-            className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={1}
+            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} custom={1}
+            className="font-extrabold text-white mb-6"
+            style={{ fontSize: "clamp(2rem, 5vw, 3.8rem)", letterSpacing: "-0.03em", lineHeight: 1.07 }}
           >
-            Ready to Start Your Project?
+            Ready to Start Your{" "}
+            <span className="text-transparent bg-clip-text" style={{ backgroundImage: "linear-gradient(90deg, #4ade80, #16a34a)" }}>
+              Project?
+            </span>
           </motion.h2>
 
           <motion.p
-            className="text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={2}
+            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} custom={2}
+            className="text-gray-400 max-w-2xl mx-auto mb-12"
+            style={{ fontSize: "1.1rem", lineHeight: 1.88, wordSpacing: "0.04em" }}
           >
-            Whether you need custom software, a mobile app, or strategic IT
-            guidance — our team is ready to help you succeed.
+            Whether you need custom software, a mobile app, or strategic IT guidance — our team is ready to help.
           </motion.p>
 
           <motion.div
-            className="flex flex-col sm:flex-row gap-4 justify-center"
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            custom={3}
+            variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} custom={3}
+            className="flex flex-col sm:flex-row gap-4 justify-center mb-14"
           >
-            <Button
-              size="lg"
-              className="bg-white text-zooft-primary hover:bg-white/90 px-8 py-6 text-lg font-semibold"
-              asChild
-            >
-              <Link href="/services" className="flex items-center">
-                Explore Our Services{" "}
-                <ArrowRight className="ml-2" size={18} />
-              </Link>
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-white/30 bg-white/10 text-white hover:bg-white hover:text-zooft-primary px-8 py-6 text-lg font-semibold"
-              asChild
-            >
-              <Link href="/about">Learn About Us</Link>
-            </Button>
+            <Link href="/services"
+              className="group inline-flex items-center justify-center gap-3 px-9 py-4 rounded-xl font-bold text-sm text-white shadow-lg shadow-green-900/50 hover:shadow-green-700/50 hover:scale-[1.02] transition-all duration-300"
+              style={{ background: "linear-gradient(135deg, #16a34a 0%, #15803d 100%)", letterSpacing: "0.03em" }}>
+              Explore Our Services
+              <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform duration-300" />
+            </Link>
+            <Link href="/about"
+              className="inline-flex items-center justify-center gap-3 px-9 py-4 rounded-xl font-bold text-sm text-white border border-white/20 bg-transparent hover:border-green-500/50 hover:bg-green-500/8 transition-all duration-300"
+              style={{ letterSpacing: "0.03em" }}>
+              Learn About Us
+            </Link>
+          </motion.div>
+
+          <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} custom={4}
+            className="flex items-center justify-center gap-4">
+            <span className="h-px w-12 bg-green-800" />
+            <p className="text-sm font-semibold italic text-green-700" style={{ letterSpacing: "0.07em" }}>The better way to do it.</p>
+            <span className="h-px w-12 bg-green-800" />
           </motion.div>
         </div>
       </section>
