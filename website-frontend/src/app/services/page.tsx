@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { services } from "@/data/content";
 import ServicesPageContent from "./ServicesPageContent";
+import { absoluteUrl, buildOpenGraph } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
   title: "Our Services",
   description:
     "Zooft Technologies offers custom software development, web and mobile apps, data analytics, IT consultancy, and developer training in Uganda and East Africa.",
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "Our Services | Zooft Technologies",
     description:
       "Custom software, web and mobile apps, data analytics, IT consultancy, and developer training in Uganda and East Africa.",
-    url: "https://zoofttechnologies.com/services",
-  },
+    path: "/services",
+  }),
   alternates: {
-    canonical: "https://zoofttechnologies.com/services",
+    canonical: absoluteUrl("/services"),
   },
 };
 

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import AboutPageContent from "@/app/about/AboutPageContent";
+import { absoluteUrl, buildOpenGraph } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
     "Learn about Zooft Technologies — our mission, vision, core values, and the passionate team building secure, AI-powered software solutions in Uganda and East Africa.",
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "About Us | Zooft Technologies",
     description:
       "Learn about Zooft Technologies — our mission, vision, core values, and the passionate team building secure, AI-powered software solutions in Uganda and East Africa.",
-    url: "https://zoofttechnologies.com/about",
-  },
+    path: "/about",
+  }),
   alternates: {
-    canonical: "https://zoofttechnologies.com/about",
+    canonical: absoluteUrl("/about"),
   },
 };
 

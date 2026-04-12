@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Toaster } from "@/components/ui/toaster";
+import { defaultSocialImage } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://zoofttechnologies.com"),
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
     title: "Zooft Technologies | The Better Way to Do It",
     description:
       "Secure, AI-powered software solutions for modern businesses in Uganda and East Africa.",
+    images: [defaultSocialImage],
   },
   twitter: {
     card: "summary_large_image",
@@ -41,6 +43,7 @@ export const metadata: Metadata = {
     title: "Zooft Technologies",
     description:
       "Secure, AI-powered software solutions for modern businesses in Uganda and East Africa.",
+    images: [defaultSocialImage.url],
   },
   robots: {
     index: true,
