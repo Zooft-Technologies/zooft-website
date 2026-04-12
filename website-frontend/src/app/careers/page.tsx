@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import CareersPageContent from "./CareersPageContent";
+import { absoluteUrl, buildOpenGraph } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
   title: "Careers",
   description:
     "Join Zooft Technologies — a remote-first software company in Uganda. Explore open roles in marketing, design, engineering, data science, and internship programs for students and tech enthusiasts.",
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "Careers | Zooft Technologies",
     description:
       "Work remotely with a growing tech team in East Africa. Explore roles and internship opportunities at Zooft Technologies.",
-    url: "https://zoofttechnologies.com/careers",
-  },
+    path: "/careers",
+  }),
   alternates: {
-    canonical: "https://zoofttechnologies.com/careers",
+    canonical: absoluteUrl("/careers"),
   },
 };
 

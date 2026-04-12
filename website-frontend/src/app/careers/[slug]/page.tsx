@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RoleDetailContent from "./RoleDetailContent";
 import { roleSlugs } from "../roles-data";
+import { absoluteUrl, buildOpenGraph } from "@/lib/site-metadata";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,13 +20,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${role.title} | Careers | Zooft Technologies`,
     description: role.metaDescription,
-    openGraph: {
+    openGraph: buildOpenGraph({
       title: `${role.title} — Careers at Zooft Technologies`,
       description: role.metaDescription,
-      url: `https://zoofttechnologies.com/careers/${role.slug}`,
-    },
+      path: `/careers/${role.slug}`,
+    }),
     alternates: {
-      canonical: `https://zoofttechnologies.com/careers/${role.slug}`,
+      canonical: absoluteUrl(`/careers/${role.slug}`),
     },
   };
 }

@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import ContactPageContent from "./ContactPageContent";
+import { absoluteUrl, buildOpenGraph } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
     "Get in touch with Zooft Technologies for custom software development, mobile apps, data analytics, IT consultancy, and developer training. Based in Nakawa, Kampala, Uganda.",
-  openGraph: {
+  openGraph: buildOpenGraph({
     title: "Contact Us | Zooft Technologies",
     description:
       "Reach out to Zooft Technologies for secure, AI-powered software solutions. Located in Nakawa, Kampala, Uganda.",
-    url: "https://zoofttechnologies.com/contact",
-  },
+    path: "/contact",
+  }),
   alternates: {
-    canonical: "https://zoofttechnologies.com/contact",
+    canonical: absoluteUrl("/contact"),
   },
 };
 
